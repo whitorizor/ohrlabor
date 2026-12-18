@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Ohrlabor · Headset-Vergleich</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0b111a;--panel:#121c29;--head:#162231;--line:#283747;--light:#e9f2f8;--soft:#aabed0;--accent:#78e6d2;--sky:#a1c9ff;--pad:clamp(16px,2.4vw,48px);--axis:clamp(168px,14vw,218px);--col:clamp(164px,11vw,205px);--mono:Consolas,'Liberation Mono',monospace;font:15px/1.45 'Segoe UI Variable',system-ui,sans-serif;background:var(--base);color:var(--light);font-variant-numeric:tabular-nums}
+body{margin:0;min-height:560px;height:100vh;height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+a,button,input{color:inherit;font:inherit}
+a{text-decoration:none}a:hover{color:var(--accent)}
+button{cursor:pointer;background:transparent;padding:0;border:0;text-align:inherit}button:disabled{opacity:.42;cursor:default}
+button,a,.actions,.rail,.filter,.info,.preset,header,footer,.row,.tabs,.search,.check,.brand{display:inline-flex;align-items:center;gap:8px}
+button,a{transition:background .15s,color .15s;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{display:block;flex-shrink:0}i[data-icon]{display:inline-flex}svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}small,.quiet{color:var(--soft)}
+header,footer,.row,.filter,.rail{display:flex;justify-content:space-between}
+header{height:61px;padding:0 var(--pad);background:#101925;border-bottom:1px solid var(--line);gap:22px;flex-shrink:0}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:650;color:var(--light)}
+.site{display:flex;align-items:center;height:100%;gap:21px}
+.site>a{font-size:14px;color:var(--soft);font-weight:550;height:100%;border-bottom:2px solid transparent;padding:2px 3px 0}
+.site>a[aria-current]{color:var(--accent);border-bottom-color:currentColor}
+.site>a:hover{color:white}
+.pill{display:inline-flex;gap:7px;align-items:center;padding:4px 9px;border-radius:20px;color:#99dfd6;font-size:12px;background:#133033;border:1px solid #265456;white-space:nowrap}
+.pill:before{content:'';border-radius:50%;background:var(--accent);width:6px;height:6px}
+.toplinks{display:flex;align-items:center;gap:19px;color:var(--soft);font-size:13px;margin-left:auto}
+.toplinks>a{font-size:13px}
+main{min-height:0;flex:1;display:flex;flex-direction:column;padding:0 var(--pad)}
+.intro{padding:clamp(17px,2.6vh,32px) 0}
+h1{font-size:clamp(24px,2.1vw,36px);font-weight:600;letter-spacing:-.042em;line-height:1.14}
+.intro p{color:var(--soft);font-size:13.5px;margin-top:6px}
+.btn,.square,.primary,.light{min-height:40px;padding:9px 14px;border:1px solid #304457;line-height:1.22;font-size:14px;font-weight:550;border-radius:9px;white-space:nowrap;background:#192635}
+.btn:hover,.square:hover,.light:hover{background:#22354a;color:white}
+.primary{border-color:transparent;background:var(--accent);color:#082522;font-weight:630;justify-content:center}
+.primary:hover:not(:disabled){background:#a7f5e8;color:#071f20}
+.square{justify-content:center;width:39px;padding:6px;background:#111b27}
+.btn b,.counter{font:600 12px var(--mono);background:#243c50;padding:2px 5px;color:#c9e8ff;border-radius:5px}
+.light{background:none;border-color:transparent;color:var(--soft);padding:8px}
+.filter{border-bottom:1px solid var(--line);gap:22px}
+.tabs,.preset{white-space:nowrap;overflow-x:auto;min-width:0;scrollbar-width:thin;scrollbar-color:#42596b transparent;overscroll-behavior:contain}
+.tabs{gap:clamp(16px,2vw,34px);align-self:stretch}
+.tabs button{height:100%;flex-shrink:0;font-size:14px;font-weight:540;color:#adc0d3;padding:6px 0 15px;border-bottom:2px solid transparent}
+.tabs button:hover{color:white}
+.tabs button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+.tabs button:focus-visible,.preset button:focus-visible,th button:focus-visible{outline-offset:-3px}
+.search{display:flex;flex:0 1 270px;background:#101b28;padding:8px 11px;color:var(--soft);border:1px solid #304154;border-radius:9px;min-width:150px;margin:0 0 9px auto}
+.search input{font-size:13px;min-width:0;width:100%;border:none;outline:none;background:none;color:white;padding:0}
+.search:focus-within{border-color:var(--accent)}
+input::placeholder{color:#8da7bd}input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);margin:0;flex-shrink:0;cursor:pointer}
+.check{margin-bottom:9px;font-size:13px;color:#c1d0df;cursor:pointer;white-space:nowrap}
+.rail{padding:13px 0}
+.preset{gap:8px}
+.preset button{flex-shrink:0;font-size:12.5px;font-weight:500;line-height:1.25;color:#bccbdb;border-radius:8px;padding:7px 12px;border:1px solid #2a3848}
+.preset button:hover{background:#1c2938}
+.preset button[aria-pressed=true]{color:#87e8da;background:#163438;border-color:#326063}
+#summary{margin-left:auto;color:var(--soft);font-size:12px;white-space:nowrap}
+#scrollBtns{display:flex;gap:5px}
+#scrollBtns .square{width:30px;min-height:30px}
+#scroller{position:relative;overflow:auto;flex:1;isolation:isolate;border-radius:13px;border:1px solid #304152;background:var(--panel);scrollbar-color:#4a6278 #131c29;scroll-padding-top:175px;overscroll-behavior:contain}
+table{width:100%;min-width:calc(var(--axis) + var(--n,19)*var(--col));border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left}
+col:first-child{width:var(--axis)}
+th,td{font-size:14px;font-weight:400;line-height:1.4;vertical-align:middle;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px clamp(10px,1vw,20px);overflow-wrap:anywhere}
+th:last-child,td:last-child{border-right:none}
+thead th{position:sticky;top:0;z-index:3;vertical-align:top;background:var(--head);padding:12px;box-shadow:0 2px 0 #344b5c}
+.axis,.criterion{position:sticky;left:0;z-index:2;background:#15202e}
+.axis{z-index:6;vertical-align:middle;padding:14px}
+.axis b{font-size:16px;font-weight:600;letter-spacing:-.25px}
+.axis p{font-size:12px;font-weight:400;line-height:1.5;color:var(--soft);margin-top:7px}
+.product{display:flex;flex-direction:column;width:100%;align-items:flex-start;gap:0;position:relative;border-radius:8px}
+.box{width:100%;height:clamp(94px,12.5vh,145px);display:grid;place-items:center;position:relative;background:#f4f6f8;border-radius:9px;overflow:hidden;isolation:isolate;border:1px solid #d6e0e9}
+.box .shot{height:100%;width:100%;object-fit:contain;position:absolute;inset:0;padding:5px;transition:transform .18s ease-out}
+.product .box .i{position:absolute;right:5px;top:5px;background:#ffffffd9;border:1px solid #c9d6df;color:#334a5e;width:22px;height:22px;padding:3px;border-radius:6px;opacity:.76}
+.product:hover .shot,.product:focus-visible .shot{transform:scale(1.055)}
+.product:hover .box,.product:focus-visible .box{border-color:var(--accent)}
+.product:hover .box .i,.product:focus-visible .box .i{opacity:1}
+.choice .thumb{width:48px;height:42px;border-radius:6px;background:#f8fafc;object-fit:contain;padding:2px;flex-shrink:0}
+.detailIntro .shot{padding:9px}
+@media(prefers-reduced-motion:reduce){.product .shot{transition:none!important}.product:hover .shot,.product:focus-visible .shot{transform:none}}
+.make{display:block;color:var(--soft);font-size:12px;font-weight:480;margin-top:10px}
+.product strong{font-size:clamp(15px,1.05vw,19px);font-weight:620;letter-spacing:-.35px;line-height:1.16;min-height:2.32em;margin-top:3px}
+.criterion{overflow-wrap:anywhere;hyphens:auto;font-size:13px;color:#c6d5e5;font-weight:520}
+.criterion small{display:block;font-weight:400;font-size:11.5px;line-height:1.35;color:#99b2c7;margin-top:3px}
+tbody td{background:#121d2b;font-size:14px}
+tbody tr:nth-child(odd) td{background:#111b28}
+tbody tr:hover td{background:#1b2a3b}
+tr.divider th{padding:0;background:#1a293a}
+.divider span{display:inline-flex;align-items:center;gap:10px;position:sticky;left:0;padding:9px 14px;font-size:13px;font-weight:580;color:#d4e4f0}
+.divider .i{color:var(--accent);width:16px;height:16px}
+.numeric{color:#f0f7ff;font:550 16px/1.3 var(--mono);white-space:nowrap}
+.numeric small{font-size:12px;font-family:inherit;font-weight:400}
+.bar{margin-top:8px;border-radius:5px;background:#2b3c50;height:3px;display:block;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:#7aaecf}
+.mark{color:var(--accent)}
+.tag{display:inline-block;border:1px solid #37526a;background:#1b3248;color:#aed6fa;border-radius:5px;font-size:12px;padding:2px 7px;white-space:nowrap}
+.tag.open{background:#163734;color:var(--accent);border-color:#345d59}
+.yes{display:inline-flex;align-items:center;color:#8ce5d8;gap:6px}
+.unknown{color:#8fa4ba}.na{color:#b4c6d6}
+#nothing{text-align:center;padding:38px 20px;position:sticky;left:0;color:var(--soft)}
+footer{color:#96b0c5;font-size:12px;padding:12px var(--pad);gap:14px}
+footer a{color:#c3d5e6;flex-shrink:0}
+footer .i{color:#88b9d1}
+dialog{background:var(--panel);color:var(--light);border:1px solid #364b60;border-radius:15px;padding:0;width:min(670px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b6176 var(--panel)}
+dialog::backdrop{background:#03070cc7;backdrop-filter:blur(4px)}
+.head,.foot{position:sticky;z-index:3;background:#152130;gap:10px;padding:14px 20px}
+.head{top:0;border-bottom:1px solid var(--line)}
+.head .square{min-height:32px;width:32px}
+.foot{bottom:0;border-top:1px solid var(--line)}
+h2{font-size:21px;line-height:1.18;letter-spacing:-.03em;font-weight:580}
+.content{padding:17px 20px}
+.content p{color:#bfcede;font-size:14px;line-height:1.55}
+.pickerFilter{margin:0 0 13px}
+#models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.choice{padding:10px 12px;cursor:pointer;border:1px solid #304255;border-radius:9px;display:flex;align-items:center;gap:10px;min-width:0}
+.choice span{display:grid;min-width:0;overflow-wrap:anywhere}
+.choice b{font-size:13px;font-weight:570}
+.choice small{font-size:11.5px}
+.choice:hover{background:#213041}
+.choice:has(input:checked){background:#163236;border-color:#38605d}
+.detailIntro{display:grid;align-items:center;grid-template-columns:36% minmax(0,1fr);gap:18px}
+.detailIntro .box{height:clamp(152px,23vh,212px)}
+.detailIntro h3{margin-bottom:6px;font-size:18px;font-weight:600}
+.detailIntro .make{margin:0 0 4px}
+.dlhead{font-size:12px;font-weight:600;letter-spacing:.8px;color:var(--accent);margin:18px 0 7px;text-transform:uppercase}
+dl{margin:0}dl div{display:grid;grid-template-columns:42% 1fr;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:13.5px}
+dt{color:#b4c7d9}dd{margin:0}
+.sourceLink{display:inline;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{color:#b1d3f0;padding:7px 9px;font-size:12px;border:1px solid #364e66;border-radius:7px}
+.links a:hover{color:var(--accent);background:#183139}
+.links .i{width:13px;height:13px}
+#detail .foot{justify-content:flex-end}
+#detail .stepper{margin-right:auto;display:flex;align-items:center;gap:6px}
+#detail .stepper button{min-height:36px;width:35px}
+#detail .stepper span{font-size:12px;color:var(--soft);min-width:42px;text-align:center}
+@media(min-width:1170px){#scroller.pin :is(td,th)[data-col="pc363"]{position:sticky;left:var(--axis);z-index:1;box-shadow:1px 0 #415064}#scroller.pin thead [data-col="pc363"]{z-index:4;box-shadow:1px 2px #415064}#scroller.pin .divider span{z-index:2}}
+@media(max-height:805px){.intro{padding:14px 0}.box{height:78px}.rail{padding:9px 0}.product strong{min-height:1.18em}header{height:51px}footer{padding-block:8px}th,td{padding:9px 11px}thead th{padding:9px}.make{margin-top:6px}.filter{gap:15px}}
+@media(max-width:1090px){:root{--pad:16px;--col:151px;--axis:146px}.tabs{gap:14px}.filter{gap:10px}.tabs button{font-size:13px}.tabs button .i{display:none}.preset button{font-size:12px;padding:7px 9px}.search{flex-basis:200px}.check{font-size:12px}.product strong{font-size:15px}#summary{display:none}.intro p{font-size:12px}.btn,.primary{font-size:13px;padding:8px 11px}}
+@media(max-width:845px){header{gap:14px;height:52px}.site{gap:10px}.brand{font-size:18px}.toplinks{gap:12px}.filter{flex-wrap:wrap;gap:0 14px}.search{order:1;flex:1;margin:0;padding:7px 9px}.check{order:2;margin:0}.tabs{order:3;flex:1 0 100%;gap:22px;margin-top:10px}.tabs button{padding-bottom:9px}.intro{gap:7px}.intro p{display:none}.intro h1{font-size:22px}#print{display:none}.intro .actions{gap:6px}#scrollBtns{margin-left:auto}.box{height:80px}}
+@media(max-width:680px){:root{--pad:12px;--col:141px;--axis:113px}.site{display:none}.toplinks{gap:10px}.toplinks a{font-size:12px}.pill{font-size:11px;padding:3px 7px}header{height:46px}.brand{font-size:17px}.intro{display:grid;grid-template-columns:1fr;padding:12px 0;gap:12px}.intro h1{font-size:23px}.actions{display:grid;grid-template-columns:auto 1fr}.actions>*{min-height:36px;padding:6px 10px}.actions .primary{gap:5px}.actions .btn span{font-size:0}.actions .btn span:after{content:'Modelle';font-size:13px}.actions .i{width:15px;height:15px}.tabs{gap:16px}.tabs button{font-size:12px;padding-top:2px}.rail{gap:6px;padding:9px 0}.preset{gap:6px}.preset button{font-size:12px;padding:7px 9px}.search input{font-size:16px}.box{height:68px}.axis p{font-size:11px}.axis b{font-size:13px}.product strong{font-size:14px}.product .box .i{height:18px;width:18px;top:3px;right:3px;padding:2px}.make{font-size:11px}.criterion{font-size:12px}.criterion small{font-size:10.5px}th,td{padding:9px;font-size:12px}tbody td{font-size:13px}thead th{padding:7px}.numeric{font-size:14px}.tag{font-size:11px}footer{font-size:11px;padding-block:9px}footer>a{display:none}.head,.foot,.content{padding:13px}.detailIntro{grid-template-columns:35% minmax(0,1fr);gap:12px}.detailIntro .box{height:128px}.detailIntro .shot{padding:4px}.choice .thumb{width:34px;height:34px}h2{font-size:18px}.detailIntro h3{font-size:16px}.content p{font-size:13px}#models{gap:6px}.choice{padding:8px;gap:7px}.choice b{font-size:12px}.choice small{font-size:11px}.foot{flex-wrap:wrap;gap:4px}.foot>*{font-size:13px}.foot .primary{flex:1}.foot .light{padding:6px}.stepper~.btn{order:3;flex:1 0 100%;justify-content:center}#detail .stepper{gap:3px}.search{min-width:0}}
+@media(max-width:420px){:root{--pad:9px;--axis:104px;--col:132px}.toplinks a{font-size:11px}.toplinks{gap:6px}.brand{font-size:16px}.pill{font-size:10.5px}header{gap:4px}.check{font-size:11.5px;gap:6px}.actions .btn .i{display:none}.actions .btn,.actions .primary{font-size:12px;padding:8px}.axis p{display:none}#models{grid-template-columns:1fr}.choice .thumb{width:47px;height:39px}.detailIntro{grid-template-columns:1fr}.detailIntro .box{height:148px}.foot .light{font-size:12px}.foot .primary{font-size:12px}.info .i{display:none}}
+@media(max-height:520px){header{height:41px}.intro{display:flex;flex-wrap:wrap}.intro h1{font-size:18px}.tabs{margin-top:0}.box{height:44px}.axis p,.intro p,footer{display:none}.rail{padding:5px 0}.intro{padding-block:6px}body{height:auto;min-height:100vh}#scroller{min-height:300px;max-height:70vh}.detailIntro .box{height:105px}}
+@page{size:A3 landscape;margin:9mm}
+@media print{
+ :root{--axis:29mm;color-scheme:light;--soft:#415064;--light:#101827;--line:#cbd2d7;--head:white;--base:white;--panel:white;--accent:#074846}
+ body,main{display:block;height:auto;min-height:0;padding:0;background:white;overflow:visible}
+ header,.actions,.filter,.rail,.steps,footer a,dialog,.axis p,.bar,.product .box .i{display:none!important}
+ .intro{padding:0 0 7px}h1{font-size:16pt}.intro p{display:block;color:#222;font-size:9pt}
+ #scroller{overflow:visible;border:none;background:white;border-radius:0;height:auto;max-height:none}
+ table{width:100%;min-width:0}thead{display:table-header-group}tr{break-inside:avoid}
+ th,td,.criterion,.divider span,#scroller.pin :is(td,th)[data-col="pc363"],#scroller.pin thead [data-col="pc363"]{position:static!important;padding:4px 3px!important;font-size:7.25pt!important;box-shadow:none!important;background:white!important;color:#111!important}
+ .numeric,.numeric small,.tag,.make,.axis b,.unknown,.na,.yes,.mark,.product strong,.criterion small{font-size:7.25pt;color:#111;background:white;white-space:normal;min-height:0;padding:0;line-height:1.2}
+ .tag{border:0}.box{height:15mm;background:white;border:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}.box .shot{padding:0;mix-blend-mode:normal}
+ .divider span{padding:3px!important}.make{margin:0}.yes .i{display:none}footer{font-size:7pt}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" id="home" aria-label="Ohrlabor in 3D öffnen" href="index.html">Ohrlabor</a>
+ <nav class="site" aria-label="Bereiche"><a id="lab" href="index.html">3D-Ansicht</a><a href="Headset-Vergleich.html" aria-current="page">Vergleich</a></nav>
+ <div class="toplinks"><span class="pill">Offline</span><a href="hinweise.html">Quellen &amp; Datenschutz</a></div>
+</header>
+<main>
+ <div class="row intro">
+  <div><h1>Headsets im Vergleich</h1><p>Technische Daten von 19 Modellen und vier von Hand gemessene Polsteröffnungen.</p></div>
+  <div class="actions">
+   <button id="print" class="square" title="Aktuelle Auswahl drucken" aria-label="Aktuelle Auswahl drucken" data-icon="print"></button>
+   <button id="pick" class="btn" aria-haspopup="dialog" aria-controls="picker"><i data-icon="settings"></i><span>Modelle wählen</span><b id="total">19</b></button>
+   <a id="toLab" href="index.html" class="primary"><i data-icon="cube"></i>Auswahl in 3D</a>
+  </div>
+ </div>
+ <div class="filter">
+  <nav class="tabs" aria-label="Merkmale" id="tabs"></nav>
+  <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Merkmal oder Wert" aria-label="Merkmal oder Wert suchen" autocomplete="off"></label>
+  <label class="check"><input id="diff" type="checkbox">Nur Unterschiede</label>
+ </div>
+ <div class="rail">
+  <div class="preset" role="group" id="sets" aria-label="Modellgruppen"></div>
+  <span id="summary" aria-live="polite"></span>
+  <div id="scrollBtns"><button id="prev" class="square" aria-label="Eine Spalte nach links" data-icon="left"></button><button id="next" class="square" aria-label="Eine Spalte nach rechts" data-icon="right"></button></div>
+ </div>
+ <section id="scroller" tabindex="0" aria-label="Vergleichstabelle, horizontal verschiebbar">
+  <noscript>Für die interaktive Tabelle muss JavaScript aktiviert sein.</noscript>
+  <table id="matrix" aria-label="Headsets und Kopfhörer"><colgroup id="cols"></colgroup><thead id="modelHead"></thead></table>
+  <div hidden id="nothing"><p>Keine passenden Merkmale.</p><button id="clear" class="light">Filter zurücksetzen</button></div>
+ </section>
+</main>
+<footer><span class="info"><i data-icon="info"></i>Schematische Ansichten. „–“ steht für eine fehlende Angabe.</span><a href="hinweise.html">Quellen &amp; Datenschutz</a></footer>
+<dialog id="picker" aria-labelledby="pickTitle">
+ <div class="head row"><h2 id="pickTitle">Modelle wählen</h2><button class="square" data-close data-icon="close" aria-label="Schließen"></button></div>
+ <div class="content">
+  <label class="search pickerFilter"><i data-icon="search"></i><input id="modelSearch" type="search" placeholder="Marke oder Modell suchen" aria-label="Marke oder Modell suchen" autocomplete="off"></label>
+  <div id="models"></div><p id="noModel" hidden>Keine passenden Modelle.</p>
+ </div>
+ <div class="foot row"><button id="selectAll" class="light">Alle wählen</button><button id="selectNone" class="light">Leeren</button><button id="apply" class="primary" aria-live="polite">Übernehmen</button></div>
+</dialog>
+<dialog id="detail" aria-labelledby="detailTitle">
+ <div class="head row"><h2 id="detailTitle">Modelldaten</h2><button class="square" data-close data-icon="close" aria-label="Schließen"></button></div>
+ <div class="content" id="profile"></div>
+ <div class="foot row">
+  <span class="stepper"><button class="square" id="detailPrev" data-icon="left" aria-label="Vorheriges Modell"></button><span id="step"></span><button class="square" id="detailNext" data-icon="right" aria-label="Nächstes Modell"></button></span>
+  <button class="btn" id="pair">Mit PC 363D vergleichen</button>
+  <a class="primary" id="focusLab" href="index.html"><i data-icon="cube"></i>In 3D öffnen</a>
+ </div>
+</dialog>
+<script src="vorschau.js"></script>
+<script>
+'use strict';
+const data=[
+ {
+  "id": "pc363",
+  "maker": "Sennheiser",
+  "name": "PC 363D",
+  "g": 280,
+  "note": "Kopfhörer",
+  "pad": "Velours",
+  "mic": "Klappbar",
+  "radio": "Nein",
+  "jack": "2 × 3,5 mm",
+  "driver": null,
+  "open": true,
+  "bt": false,
+  "anc": false,
+  "inside": [
+   70,
+   40
+  ],
+  "desc": "Die USB-Soundkarte wird zwischen Rechner und beide Klinkenstecker gesetzt. Beim Hochklappen schaltet sich das Mikrofon stumm.",
+  "refs": [
+   [
+    "Datenblatt (PDF)",
+    "https://www.farnell.com/datasheets/1736973.pdf#page=2"
+   ]
+  ]
+ },
+ {
+  "id": "delta",
+  "maker": "ASUS",
+  "name": "ROG Delta II",
+  "g": 318,
+  "note": "Headset",
+  "pad": "Hybridpolster",
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 50,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Das Delta II nimmt Ton über Funk, Bluetooth oder Klinke an. Für die Ohrmuscheln gibt es zwei Polstersätze.",
+  "refs": [
+   [
+    "Spezifikationen",
+    "https://rog.asus.com/de/headsets-audio/headsets/wireless-headsets/rog-delta-ii/spec/"
+   ],
+   [
+    "Produktseite",
+    "https://rog.asus.com/de/headsets-audio/headsets/wireless-headsets/rog-delta-ii/"
+   ]
+  ]
+ },
+ {
+  "id": "bsv3p",
+  "maker": "Razer",
+  "name": "BlackShark V3 Pro",
+  "g": 367,
+  "note": "ca., PC-Version",
+  "pad": "FlowKnit",
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 50,
+  "open": false,
+  "bt": true,
+  "anc": true,
+  "inside": null,
+  "desc": "Das PC-Modell kombiniert einen abnehmbaren Mikrofonarm mit aktiver Geräuschunterdrückung. USB-Funk und Bluetooth lassen sich gemeinsam nutzen.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.razer.com/de-de/gaming-headsets/razer-blackshark-v3-pro/RZ04-05400200-R3M1"
+   ],
+   [
+    "Technische Angaben",
+    "https://www.razer.com/latam-es/gaming-headsets/razer-blackshark-v3-pro/RZ04-05400100-R3M1"
+   ],
+   [
+    "Technik und Mikrofon",
+    "https://www.razer.com/newsroom/product-news/razer-launches-blackshark-v3-pro"
+   ]
+  ]
+ },
+ {
+  "id": "alpha2",
+  "maker": "HyperX",
+  "name": "Cloud Alpha 2",
+  "g": 345,
+  "note": "ohne Mikrofon",
+  "pad": "Mikrofaser",
+  "mic": "Abnehmbar",
+  "radio": "Funkbasis",
+  "jack": "3,5 mm",
+  "driver": 53,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Neben dem abnehmbaren Mikrofonarm gibt es ein Mikrofon im Gehäuse. HP gibt für den Arm zusätzlich 12 g an.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://hyperx.com/products/hyperx-cloud-alpha-2-wireless-gaming-headset"
+   ],
+   [
+    "Technische Angaben",
+    "https://www.hp.com/at-de/products/accessories/product-details/product-specifications/2102559798"
+   ]
+  ]
+ },
+ {
+  "id": "hs80v2",
+  "maker": "Corsair",
+  "name": "HS80 v2 MAX",
+  "g": 370,
+  "note": "Headset",
+  "pad": "Stoff",
+  "mic": "Klappbar",
+  "radio": "USB-Funk",
+  "jack": "Nein",
+  "driver": 50,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "USB-Funk und Bluetooth können gleichzeitig Ton übertragen. Der Mikrofonarm schaltet beim Hochklappen stumm.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.corsair.com/us/en/p/gaming-headsets/ca-9011414-ww/hs80-v2-max-wireless-gaming-headset-ca-9011414-ww"
+   ],
+   [
+    "Überblick zur zweiten Generation",
+    "https://www.corsair.com/eu/en/explorer/gamer/headsets/hs80-v2-max-everything-you-need-to-know/"
+   ]
+  ]
+ },
+ {
+  "id": "h9ii",
+  "maker": "Sony",
+  "name": "INZONE H9 II",
+  "g": 273,
+  "note": "mit Mikrofon",
+  "pad": null,
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 30,
+  "open": false,
+  "bt": true,
+  "anc": true,
+  "inside": null,
+  "desc": "Ohne Mikrofon wiegt der Kopfhörer laut Sony rund 260 g. Der abnehmbare Arm mit Windschutz wiegt etwa 13 g.",
+  "refs": [
+   [
+    "Daten und Codecs",
+    "https://helpguide.sony.net/mdr/2987/v1/en/contents/TP1001997454.html"
+   ],
+   [
+    "Gewicht mit Mikrofon",
+    "https://www.sony.de/store/product/whg910nw.ce7/Kabelloses-Gaming-Headset-INZONE-H9-II-mit-Noise-Cancelling"
+   ]
+  ]
+ },
+ {
+  "id": "h5",
+  "maker": "Sony",
+  "name": "INZONE H5",
+  "g": 260,
+  "note": "ca., mit Mikrofon",
+  "pad": "Nylon",
+  "mic": "Klappbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 40,
+  "open": false,
+  "bt": false,
+  "anc": false,
+  "inside": null,
+  "desc": "Neben dem USB-Empfänger unterstützt das H5 ein analoges Kabel. Beim Hochklappen wird das Mikrofon stummgeschaltet.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.sony.at/gaming-gear/products/inzone-h5?sku=whg500w.ce7"
+   ],
+   [
+    "Technische Daten",
+    "https://helpguide.sony.net/mdr/2976/v1/en/contents/TP1001123148.html"
+   ]
+  ]
+ },
+ {
+  "id": "gprox3",
+  "maker": "Logitech",
+  "name": "G PRO X3",
+  "g": 362,
+  "note": "EMEA-Version",
+  "pad": "Kunstleder oder Velours",
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 50,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Logitech nennt für die EMEA-Ausführung 362 g und für die internationale Variante 356 g. Die Ohrpolster lassen sich wechseln.",
+  "refs": [
+   [
+    "Variantenvergleich",
+    "https://www.logitechg.com/en-gb/discover/learn/pro-x3-vs-pro-x2-lightspeed"
+   ],
+   [
+    "Datenblatt und Akku",
+    "https://support.logi.com/hc/en-us/articles/42543486662039-Specification-PRO-X-3-LIGHTSPEED"
+   ]
+  ]
+ },
+ {
+  "id": "g535",
+  "maker": "Logitech",
+  "name": "G535 Lightspeed",
+  "g": 236,
+  "note": "Produktseite",
+  "pad": "Sportmesh",
+  "mic": "Klappbar",
+  "radio": "USB-Funk",
+  "jack": "Nein",
+  "driver": 40,
+  "open": false,
+  "bt": false,
+  "anc": false,
+  "inside": null,
+  "desc": "Das Mikrofon schaltet beim Hochklappen stumm. Die Produktseite nennt 236 g, die technische Supportseite 230 g.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.logitechg.com/en-us/shop/p/g535-wireless-headset"
+   ],
+   [
+    "Technische Daten",
+    "https://support.logi.com/hc/en-ch/articles/22103753011735-Specification-G535-Wireless-Gaming-Headset"
+   ]
+  ]
+ },
+ {
+  "id": "g435",
+  "maker": "Logitech",
+  "name": "G435",
+  "g": 165,
+  "note": "Headset",
+  "pad": null,
+  "mic": "Integriert",
+  "radio": "USB-Funk",
+  "jack": "Nein",
+  "driver": 40,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Zwei integrierte Mikrofone übernehmen die Sprachaufnahme. Der USB-Empfänger und Bluetooth bieten zwei getrennte Funkwege.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.logitechg.com/en-us/shop/p/g435-wireless-bluetooth-gaming-headset"
+   ],
+   [
+    "Datenblatt (PDF)",
+    "https://device.report/m/464529a50afbb1cd5d39658b8755d28f13a0dee3a10b9c271f22d19885f454d0_optim.pdf#page=2"
+   ]
+  ]
+ },
+ {
+  "id": "g522",
+  "maker": "Logitech",
+  "name": "G522 Lightspeed",
+  "g": 290,
+  "note": "mit Mikrofon",
+  "pad": null,
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "Nein",
+  "driver": 40,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Das G522 überträgt Ton über USB-Funk, Bluetooth oder eine direkte USB-Verbindung zum Rechner.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.logitechg.com/en-us/shop/p/g522-lightspeed.981-001491"
+   ],
+   [
+    "Technische Daten",
+    "https://support.logi.com/hc/en-sg/articles/29802886723095-Specification-G522-Lightspeed-Gaming-Headset"
+   ]
+  ]
+ },
+ {
+  "id": "a20x",
+  "maker": "Astro",
+  "name": "A20 X",
+  "g": 290,
+  "note": "Kopfhörer laut Support",
+  "pad": null,
+  "mic": "Abnehmbar",
+  "radio": "Funkbasis",
+  "jack": "Nein",
+  "driver": 40,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Die Funkbasis dient zum Umschalten zwischen zwei USB-Quellen. Der Kopfhörer unterstützt auch Bluetooth und USB-Kabel.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.logitechg.com/en-us/shop/p/astro-a20-x"
+   ],
+   [
+    "Technische Daten",
+    "https://support.logi.com/hc/en-sg/articles/33772409605911-Specification-Logitech-G-A20-X"
+   ]
+  ]
+ },
+ {
+  "id": "elite",
+  "maker": "SteelSeries",
+  "name": "Arctis Nova Elite",
+  "g": 380,
+  "note": "Headset",
+  "pad": "Kunstleder",
+  "mic": "Einziehbar",
+  "radio": "Funkbasis",
+  "jack": "3,5 mm",
+  "driver": 40,
+  "open": false,
+  "bt": true,
+  "anc": true,
+  "inside": null,
+  "desc": "Beim Einschieben des Mikrofonarms übernimmt das Mikrofon in der Ohrmuschel. Erst die Stummtaste schaltet beide Mikrofone aus.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://steelseries.com/gaming-headsets/arctis-nova-elite"
+   ],
+   [
+    "Datenblatt (PDF)",
+    "https://media.steelseriescdn.com/filer_public/64/1f/641f4ffb-f816-4055-b1c5-8e16e4bb8e27/an_elite_specs_light.pdf"
+   ],
+   [
+    "Mikrofon und Stummschaltung",
+    "https://support.steelseries.com/hc/en-us/articles/39751021028749-Nova-Elite-Dual-Microphone-FAQ"
+   ]
+  ]
+ },
+ {
+  "id": "mmx130",
+  "maker": "beyerdynamic",
+  "name": "MMX 130 Wireless",
+  "g": 265,
+  "note": "ohne Kabel",
+  "pad": "Velours",
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm per Adapterkabel",
+  "driver": 40,
+  "open": true,
+  "bt": true,
+  "anc": false,
+  "inside": [
+   60,
+   50
+  ],
+  "desc": "Das offene Modell unterstützt USB-Audio und ein analoges Anschlusskabel. Der Mikrofonarm lässt sich abnehmen.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.beyerdynamic.de/p/mmx-130-wireless"
+   ],
+   [
+    "Datenblatt",
+    "https://api.beyerdynamic.de/amfile/file/download/file/1976/"
+   ]
+  ]
+ },
+ {
+  "id": "mmx230",
+  "maker": "beyerdynamic",
+  "name": "MMX 230 Wireless",
+  "g": 320,
+  "note": "ohne Kabel",
+  "pad": "Velours",
+  "mic": "Klappbar",
+  "radio": "USB-Funk",
+  "jack": null,
+  "driver": 40,
+  "open": false,
+  "bt": true,
+  "anc": true,
+  "inside": [
+   60,
+   45
+  ],
+  "desc": "Die geschlossene Ausführung hat aktive Geräuschunterdrückung. Die App regelt unter anderem, wie laut die eigene Stimme im Kopfhörer zu hören ist.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.beyerdynamic.de/p/mmx-230-wireless"
+   ],
+   [
+    "Datenblatt (PDF)",
+    "https://cdn.accentuate.io/9162161422487/12567395860524/DAT_MMX230wireless_EN_-v1766093094777.pdf#page=2"
+   ],
+   [
+    "Polstermaterial",
+    "https://blog-en.beyerdynamic.com/comparison-mmx-series/"
+   ]
+  ]
+ },
+ {
+  "id": "atlas",
+  "maker": "Turtle Beach",
+  "name": "Atlas Air",
+  "g": 301,
+  "note": "mit Mikrofon",
+  "pad": "Sportstoff",
+  "mic": "Klappbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 40,
+  "open": true,
+  "bt": true,
+  "anc": false,
+  "inside": [
+   60,
+   55
+  ],
+  "desc": "Der Mikrofonarm lässt sich hochklappen und abnehmen. Ein Schalter wechselt zwischen USB-Funk und Bluetooth.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.turtlebeach.com/products/atlas-air-headset"
+   ]
+  ]
+ },
+ {
+  "id": "gprox",
+  "maker": "Logitech",
+  "name": "G PRO X2 LIGHTSPEED",
+  "g": 345,
+  "note": "Headset",
+  "pad": "Kunstleder oder Velours",
+  "mic": "Abnehmbar",
+  "radio": "USB-Funk",
+  "jack": "3,5 mm",
+  "driver": 50,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Für das Headset sind zwei wechselbare Polstersätze vorgesehen. Es unterstützt Bluetooth, USB-Funk und analoge Wiedergabe.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://www.logitechg.com/en-us/shop/p/pro-x-2-wireless-headset"
+   ],
+   [
+    "Technische Daten",
+    "https://support.logi.com/hc/en-au/articles/11491199246615-Specification-Logitech-G-PRO-X-2"
+   ],
+   [
+    "Modellvergleich",
+    "https://www.logitechg.com/en-gb/discover/learn/pro-x3-vs-pro-x2-lightspeed"
+   ]
+  ]
+ },
+ {
+  "id": "nova7",
+  "maker": "SteelSeries",
+  "name": "Arctis Nova 7 Gen 2",
+  "g": null,
+  "note": "",
+  "pad": null,
+  "mic": "Einziehbar",
+  "radio": "USB-Funk",
+  "jack": null,
+  "driver": null,
+  "open": false,
+  "bt": true,
+  "anc": false,
+  "inside": null,
+  "desc": "Der USB-C-Empfänger und Bluetooth lassen sich gleichzeitig verwenden. Der Mikrofonarm lässt sich in die Muschel schieben.",
+  "refs": [
+   [
+    "Produktseite",
+    "https://steelseries.com/gaming-headsets/arctis-nova-7-gen-2"
+   ]
+  ]
+ },
+ {
+  "id": "hd598",
+  "maker": "Sennheiser",
+  "name": "HD 598",
+  "g": 294,
+  "note": "Kopfhörer",
+  "pad": "Velours",
+  "mic": "Keines",
+  "radio": "Nein",
+  "jack": "6,3 mm mit 3,5-mm-Adapter",
+  "driver": null,
+  "open": true,
+  "bt": false,
+  "anc": false,
+  "inside": null,
+  "desc": "Der offene Kopfhörer wird analog angeschlossen. Die Angaben beziehen sich auf das Originalmodell ohne zusätzliches Mikrofon.",
+  "refs": [
+   [
+    "Datenblatt (PDF)",
+    "https://assets.sennheiser.com/downloads/edff0332f68e2c659d76ddf85a9430fe.pdf#page=4"
+   ]
+  ]
+ }
+];
+
+const icons={
+ cube:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-8v.1',
+ check:'m4 12 5 5L20 6',
+ close:'M6 6l12 12M6 18 18 6',
+ print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zm11-3h1',
+ settings:'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ more:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+ size:'M3 15 15 3l6 6L9 21zM12 6l3 3m-6 0 2 2m-5 1 3 3',
+ mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8',
+ all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ radio:'M3 9a13 13 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a4 4 0 0 1 6 0M13 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ audio:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+ out:'M13 4h7v7m-1-6-9 9m-1-9H4v15h15v-5'
+};
+const icon=k=>'<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const full=m=>m.maker+' '+m.name;
+const key=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+const yesNo=b=>b?'Ja':'Nein';
+const category=[
+ ['size','Passform',[
+  ['Bauweise',m=>m.open?'Offen':'Geschlossen','style'],
+  ['Gewicht',m=>m.g,'g','Herstellerangabe'],
+  ['Gewichtsangabe',m=>m.note||null],
+  ['Bezug',m=>m.pad],
+  ['Innenhöhe',m=>m.inside?.[0],'mm','Eigene Messung'],
+  ['Innenbreite',m=>m.inside?.[1],'mm','Eigene Messung']
+ ]],
+ ['radio','Verbindung',[
+  ['USB-Funk',m=>m.radio],
+  ['Bluetooth',m=>yesNo(m.bt),'flag'],
+  ['Klinke',m=>m.jack]
+ ]],
+ ['audio','Audio',[
+  ['Treiber',m=>m.driver,'mm','Durchmesser'],
+  ['Aktive Geräuschunterdrückung',m=>yesNo(m.anc),'flag','ANC']
+ ]],
+ ['mic','Mikrofon',[
+  ['Mikrofon',m=>m.id==='atlas'?'Abnehmbar, klappbar':m.mic],
+  ['Stumm durch Hochklappen',m=>m.mic==='Keines'?null:yesNo(m.mic==='Klappbar'),'flag']
+ ]]
+];
+const presets=[
+ ['Alle 19',m=>true],['Offen',m=>m.open],['USB-Funk',m=>m.radio!=='Nein'],['Klappmikro',m=>m.mic==='Klappbar'],['Bis 300 g',m=>m.g!=null&&m.g<=300],['Mit Innenmaßen',m=>!!m.inside]
+];
+const ids=data.map(m=>m.id);
+function parseSelection(raw){
+ const keys=(new URLSearchParams(raw.replace(/^#/,'')).get('modelle')||'').split(',');
+ const selected=ids.filter(id=>keys.includes(id));
+ return selected.length>=2?selected:ids.slice()
+}
+function target(selected,start){
+ const keys=ids.filter(id=>selected.includes(id));
+ return 'index.html#modelle='+keys.join(',')+(keys.includes(start)?'&start='+start:'')
+}
+function value(m,field,table){
+ let [name,get,format]=field,v=get(m);
+ if(v==null)return '<span class="unknown" aria-label="Keine gesicherte Angabe">–</span>';
+ if(format==='flag')return v==='Ja'?'<span class="yes">'+icon('check')+'Ja</span>':'<span class="na">Nein</span>';
+ if(format==='style')return '<span class="tag '+(m.open?'open':'')+'">'+v+'</span>';
+ if(format==='mm'||format==='g'){
+  return '<span class="numeric">'+v+' <small>'+format+'</small></span>'+(table&&format==='g'?'<span aria-hidden="true" class="bar"><i style="width:'+(v/4).toFixed(2)+'%"></i></span>':'')
+ }
+ return esc(v)
+}
+function illustration(m,where){
+ const cls=where==='picker'?'thumb':'shot';
+ const alt=where==='detail'?'Schematische Ansicht von '+full(m):'';
+ return '<img class="'+cls+'" alt="'+esc(alt)+'" src="'+esc(window.ohrVorschau(m.id))+'" decoding="async" draggable="false">';
+}
+const $=id=>document.getElementById(id);
+const many=(s,p=document)=>Array.from(p.querySelectorAll(s));
+let selected=parseSelection(location.hash),tab='all',current=selected[0];
+function init(){
+ many('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon));
+ $('tabs').innerHTML=[['all','Übersicht'],...category].map(([id,name])=>'<button data-tab="'+id+'">'+icon(id)+esc(name)+'</button>').join('');
+ $('sets').innerHTML=presets.map(([name],i)=>'<button data-set="'+i+'">'+esc(name)+'</button>').join('');
+ $('models').innerHTML=data.map(m=>'<label class="choice"><input type="checkbox" value="'+m.id+'">'+illustration(m,'picker')+'<span><small>'+esc(m.maker)+'</small><b>'+esc(m.name)+'</b></span></label>').join('');
+ $('cols').innerHTML='<col>'+data.map(m=>'<col data-col="'+m.id+'">').join('');
+ $('modelHead').innerHTML='<tr><th class="axis" scope="col"><b>Modell</b><p>Klicke auf ein Modell für Details und Quellen.</p></th>'+data.map(m=>'<th scope="col" data-col="'+m.id+'"><button class="product" aria-label="'+esc(full(m))+' öffnen" aria-haspopup="dialog" data-id="'+m.id+'"><span class="box">'+illustration(m,'table')+icon('more')+'</span><span class="make">'+esc(m.maker)+'</span><strong>'+esc(m.name)+'</strong></button></th>').join('')+'</tr>';
+ for(let [k,name,fields] of category){
+  const block=document.createElement('tbody');
+  block.dataset.group=k;
+  block.innerHTML='<tr class="divider"><th scope="rowgroup" colspan="20"><span>'+icon(k)+esc(name)+'</span></th></tr>'+fields.map(field=>{
+   const [label,get,format,note]=field;
+   return '<tr class="metric"><th scope="row" class="criterion">'+esc(label)+(note?'<small>'+esc(note)+'</small>':'')+'</th>'+data.map(m=>'<td data-col="'+m.id+'" data-val="'+esc(get(m)??'')+'">'+value(m,field,true)+'</td>').join('')+'</tr>'
+  }).join('');
+  $('matrix').appendChild(block)
+ }
+}
+init();
+const scroller=$('scroller'),queries=many('[data-tab]'),options=many('.choice input'),sets=many('[data-set]'),blocks=many('tbody[data-group]'),cols=many('[data-col]');
+const members=k=>data.filter(presets[k][1]).map(m=>m.id);
+function select(idsToUse,clear=false){
+ const next=ids.filter(id=>idsToUse.includes(id));if(next.length<2)return;
+ selected=next;
+ if(clear){tab='all';$('diff').checked=false;$('query').value=''}
+ scroller.scrollLeft=0;
+ filter()
+}
+function filter(toTop=true){
+ const terms=$('query').value.trim().split(/\s+/).map(key).filter(Boolean);
+ let count=0;
+ for(let el of cols)el.hidden=!selected.includes(el.dataset.col);
+ for(let el of queries)el.setAttribute('aria-pressed',el.dataset.tab===tab?'true':'false');
+ for(let el of sets)el.setAttribute('aria-pressed',members(+el.dataset.set).join()===selected.join()?'true':'false');
+ for(let block of blocks){
+  let group=block.dataset.group,any=false;
+  const title=block.querySelector('.divider th');title.colSpan=selected.length+1;
+  for(let row of many('.metric',block)){
+   const active=many('td',row).filter(el=>!el.hidden);
+   const fields=[title.textContent,row.querySelector('th').textContent,...active.map(el=>el.textContent)].map(key);
+   const matches=terms.every(term=>fields.some(v=>v.includes(term)));
+   const diff=new Set(active.map(td=>td.dataset.val)).size>1;
+   row.hidden=(tab!=='all'&&tab!==group)||!matches||($('diff').checked&&!diff);
+   if(!row.hidden){any=true;count++}
+  }
+  block.hidden=!any
+ }
+ const n=selected.length;
+ scroller.classList.toggle('pin',selected[0]==='pc363');
+ scroller.style.setProperty('--n',n);
+ $('nothing').hidden=count>0;
+ $('total').textContent=n;
+ $('summary').textContent=n+' Modelle · '+count+(count===1?' Merkmal':' Merkmale');
+ for(let link of ['toLab','lab','home'])$(link).setAttribute('href',target(selected));
+ if(toTop)scroller.scrollTop=0;
+ scrollState();requestAnimationFrame(scrollState)
+}
+function scrollState(){
+ const limit=scroller.scrollWidth-scroller.clientWidth;
+ $('scrollBtns').hidden=limit<=1;
+ $('prev').disabled=scroller.scrollLeft<=1;
+ $('next').disabled=scroller.scrollLeft>=limit-1
+}
+function slide(direction){
+ const visible=many('thead [data-col]').find(h=>!h.hidden);
+ if(visible)scroller.scrollBy({left:direction*visible.getBoundingClientRect().width,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function openDialog(dialog){if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+function pickerState(){
+ const value=options.filter(i=>i.checked).length;
+ $('apply').disabled=value<2;$('apply').textContent=value<2?'Mindestens 2':value+' vergleichen'
+}
+function searchModels(){
+ const q=key($('modelSearch').value);let matches=0;
+ for(let i=0;i<options.length;i++){
+  const ok=key(full(data[i])).includes(q);
+  options[i].parentElement.hidden=!ok;if(ok)matches++
+ }
+ $('noModel').hidden=matches>0
+}
+function show(id){
+ const m=data.find(m=>m.id===id);if(!m||!selected.includes(id))return;
+ current=id;
+ const specs=category.map(([k,name,fields])=>'<h3 class="dlhead">'+name+'</h3><dl>'+fields.map(field=>'<div><dt>'+esc(field[0])+'</dt><dd>'+value(m,field,false)+'</dd></div>').join('')+'</dl>').join('');
+ const links=m.refs.map(([caption,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+esc(caption)+icon('out')+'</a>').join('');
+ const info=m.inside?'Die Innenmaße stammen aus einer eigenen Messung der Polsteröffnung.':'Für die Polsteröffnung liegt keine eigene Messung vor. Die Größe lässt sich in der 3D-Ansicht anpassen.';
+ $('detailTitle').textContent=full(m);
+ $('profile').innerHTML='<div class="detailIntro"><span class="box">'+illustration(m,'detail')+'</span><div><h3>'+esc(m.mic==='Keines'?'Kopfhörer':m.open?'Offenes Headset':'Geschlossenes Headset')+'</h3><p>'+esc(m.desc)+'</p></div></div><h3 class="dlhead">Produktinformationen</h3><div class="links">'+links+'</div>'+specs+'<h3 class="dlhead">Zur Darstellung</h3><p>'+info+' Die Zeichnung ist schematisch. <a class="sourceLink" href="hinweise.html#messung">So liest du die Maße</a></p>';
+ $('step').textContent=(selected.indexOf(id)+1)+' / '+selected.length;
+ $('pair').hidden=id==='pc363';
+ $('focusLab').setAttribute('href',target(selected,id));
+ openDialog($('detail'))
+}
+function turn(diff){show(selected[(selected.indexOf(current)+diff+selected.length)%selected.length])}
+for(let button of queries)button.onclick=()=>{tab=button.dataset.tab;$('query').value='';filter()};
+for(let button of sets)button.onclick=()=>select(members(+button.dataset.set));
+for(let button of many('.product'))button.onclick=()=>show(button.dataset.id);
+for(let check of options)check.onchange=pickerState;
+$('pick').onclick=()=>{
+ $('modelSearch').value='';
+ for(let box of options)box.checked=selected.includes(box.value);
+ searchModels();pickerState();openDialog($('picker'))
+};
+$('modelSearch').oninput=searchModels;
+$('selectAll').onclick=()=>{options.forEach(o=>o.checked=true);pickerState()};
+$('selectNone').onclick=()=>{options.forEach(o=>o.checked=false);pickerState()};
+$('apply').onclick=()=>{let choice=options.filter(o=>o.checked).map(o=>o.value);if(choice.length>=2){$('picker').close();select(choice)}};
+$('pair').onclick=()=>{$('detail').close();select(['pc363',current],true)};
+$('detailPrev').onclick=()=>turn(-1);$('detailNext').onclick=()=>turn(1);
+$('next').onclick=()=>slide(1);$('prev').onclick=()=>slide(-1);
+$('diff').onchange=()=>filter();$('query').oninput=()=>filter();$('clear').onclick=()=>select(selected,true);
+$('print').onclick=()=>window.print();
+for(let b of many('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+for(let d of many('dialog'))d.onclick=e=>{
+ if(e.target!==d)return;
+ const r=d.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
+};
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+ if($('detail').open){
+  if(e.key==='ArrowRight')turn(1);
+  if(e.key==='ArrowLeft')turn(-1);
+  return
+ }
+ if(!$('picker').open&&document.activeElement?.tagName!=='INPUT'&&e.key==='/'){e.preventDefault();$('query').focus()}
+});
+window.addEventListener('hashchange',()=>{for(let d of many('dialog'))if(d.open)d.close();select(parseSelection(location.hash),true)});
+scroller.addEventListener('scroll',scrollState,{passive:true});
+window.addEventListener('resize',scrollState);
+filter();
+</script>
+</body>
+</html>
