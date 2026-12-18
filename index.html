@@ -1,0 +1,2219 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohrlabor · Interaktive Passformstudie</title>
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0b1119;--panel:#131b25;--border:#2a3542;--text:#f2f6fb;--mute:#a5b3c3;--accent:#70e1d2;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--nav:66px;--gutter:clamp(20px,2.4vw,48px)}
+body{margin:0;color:var(--text);background:var(--base);font:14px/1.45 'Segoe UI Variable',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,a,input{font:inherit;color:inherit}button{background:none;border:none;padding:0;cursor:pointer;line-height:1.15;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled){filter:brightness(.91)}
+h1,h2,h3,p{margin:0}svg{display:block;flex-shrink:0}button,.brand,.head,.status,.row,.pill,.tool,.tabs,.group,.notice,.split,.legtitle,.flex{display:flex;align-items:center}
+button{justify-content:center;gap:8px}svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.head{height:var(--nav);padding:0 24px;gap:18px;background:#111822;border-bottom:1px solid var(--border);position:relative;z-index:3;justify-content:space-between}
+.brand{font-size:21px;font-weight:650;letter-spacing:-.7px;gap:10px}
+.brand>svg{width:34px;height:38px;color:var(--accent)}
+.brand small{font:600 11px var(--mono);letter-spacing:.3px;color:var(--accent);border:1px solid #335953;border-radius:5px;padding:3px 4px;margin-top:3px}
+.tabs{gap:5px;height:100%;margin-left:3vw}
+.tabs button{position:relative;height:100%;padding:0 clamp(11px,1.35vw,25px);font-size:14px;font-weight:520;color:var(--mute)}
+.tabs button:hover{color:white;background:#ffffff05}
+.tabs button[aria-selected=true]{color:var(--accent)}
+.tabs button[aria-selected=true]:after{content:'';position:absolute;inset:auto 7px 0;height:2px;background:var(--accent)}
+.actions{display:flex;align-items:center;gap:8px}
+.ghost,.outline,.iconbtn,.pill{min-height:36px;border-radius:8px;font-size:13px;font-weight:520;padding:0 12px;color:#d4deea}
+.ghost{color:var(--mute)}.outline{border:1px solid #334151;background:#19232f}
+.actions .ic,.pill .ic{width:16px;height:16px}
+.iconbtn{padding:0;width:36px}
+.ghost:hover,.outline:hover,.tool button:hover:not(:disabled),.pill:hover,.iconbtn:hover{background:#263544;color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(328px,25.9vw,400px);height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav));min-height:510px}
+#scene{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 49% 45%,#1b2b3b 0,#101b28 43%,#0a111b 89%)}
+#scene:before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#91b0cd28 .8px,transparent 1.15px);background-size:22px 22px;background-position:center;mask-image:linear-gradient(to bottom,#0007 0%,black 17%,black 84%,#0004)}
+#viewport{position:absolute;inset:18px 0 84px;outline-offset:-3px;touch-action:none;cursor:grab}
+#viewport.dragging{cursor:grabbing}#viewport[data-view=cut]{cursor:default;touch-action:pan-y}
+#model,#labels{position:absolute;width:100%;height:100%;inset:0;user-select:none;pointer-events:none}
+#labels{overflow:visible}
+.product{position:absolute;top:var(--gutter);left:var(--gutter);pointer-events:none}
+.product small,.legend b,.sect,.cap{font:600 11.5px/1.4 var(--mono);letter-spacing:1.55px;text-transform:uppercase}
+.product small{display:block;color:var(--accent);font-size:12px;letter-spacing:2px}
+h1{font-size:clamp(28px,2.4vw,42px);line-height:1.2;letter-spacing:-.04em;font-weight:580;margin:4px 0 9px}
+.product p{font-size:13px;color:var(--mute);display:flex;gap:7px;align-items:center}
+.product p .ic{width:16px;height:16px}
+#axis{position:absolute;top:calc(var(--gutter) - 8px);right:var(--gutter);width:84px;height:84px;border-radius:50%;color:var(--mute)}
+#axis:hover{background:#8398b412}
+#axis svg{width:100%;height:100%}
+.foot{position:absolute;bottom:24px;left:var(--gutter);right:var(--gutter);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;pointer-events:none}
+.legend{width:clamp(230px,24vw,320px)}
+.legtitle{justify-content:space-between;color:#c6d3df;font-weight:500;font-size:13px}
+.legtitle span{font:11.5px var(--mono);color:var(--mute)}
+.ramp{height:7px;margin:9px 0 7px;background:linear-gradient(to right,#f94154,#ff7d40,#ffd55e,#6fe6a7,#27cac7,#3e9ae5,#4672c8);border-radius:8px}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font:11.5px var(--mono)}
+.ticks span{width:0;display:grid;justify-content:center}
+.tool{pointer-events:auto;background:#151f2bf2;padding:4px;border:1px solid #344353;border-radius:11px;gap:2px;box-shadow:0 5px 16px #0002}
+.tool button{height:35px;min-width:35px;color:#ced9e4;font-size:13px;border-radius:7px;gap:6px}
+.tool button[aria-pressed=true]{color:var(--accent);background:#193a3f}
+.tool button#mesh{padding:0 10px}.tool .sep{height:22px;width:1px;background:#344353;margin:0 4px}
+#zoomval{font:12px var(--mono);min-width:49px}
+#hint{position:absolute;bottom:33px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#91a5b9;font-size:12px;display:none}
+#tip{position:absolute;z-index:4;border:1px solid #455666;border-radius:7px;background:#0d1722f7;padding:8px 11px;font:12px var(--mono);white-space:nowrap;pointer-events:none;box-shadow:0 5px 14px #0004}
+aside{background:var(--panel);border-left:1px solid var(--border);overflow:auto;padding:0 clamp(19px,1.8vw,30px) 20px;scrollbar-color:#36424e transparent;scrollbar-width:thin}
+.row,.split,.group{justify-content:space-between;gap:8px}
+.row{margin:23px 0 16px}.row h2{font-size:19px;letter-spacing:-.4px;font-weight:610}
+.pill{background:#1c2a38;color:#cbd9e6;min-height:31px;font-size:12px;padding:0 10px;gap:7px}
+.sides{display:grid;grid-template-columns:1fr 1fr;border:1px solid #2b3643;padding:4px;border-radius:10px;background:#0d141e;gap:4px}
+.sides button{height:35px;border-radius:7px;font-size:13px;color:var(--mute);font-weight:550}
+.sides button:hover{background:#1b2734}
+.sides button[aria-pressed=true]{color:#102522;background:var(--accent)}
+.sides button:last-child svg{transform:scaleX(-1)}
+.sides svg.ic{width:17px}
+.score{margin:18px 0 0;padding:16px;background:linear-gradient(112deg,#1d2936,#182430);border:1px solid #314151;border-radius:12px}
+.score h3{font-size:13px;font-weight:550;color:#ebf1f8}
+.status{color:var(--color);gap:6px;white-space:nowrap;font-size:12px;font-weight:570}
+.status:before{content:'';border-radius:50%;width:7px;height:7px;background:currentColor}
+.measures{display:grid;grid-template-columns:1fr 1fr;margin-top:15px}
+.measures>div{display:grid;gap:3px}.measures>div+div{padding-left:17px;border-left:1px solid #354354}
+.measures span{font-size:12px;color:var(--mute)}
+.measures strong{font:500 clamp(20px,1.65vw,27px)/1.1 var(--mono);letter-spacing:-.9px;white-space:nowrap}
+.measures strong small{font-size:13px;color:#b1bfce;letter-spacing:0}
+.sect{color:#91a7bc;display:flex;gap:8px;align-items:center;margin:23px 0 13px}
+.sect svg.ic{width:16px;height:16px}
+.block+.block{border-top:1px solid #2a3643;margin-top:19px}
+.block+.block .sect{margin-top:19px}
+.control{display:block;margin-bottom:12px}
+.control:last-child{margin-bottom:0}
+.group{font-size:13.5px;color:#dfe8f2;display:flex;align-items:baseline}
+.group>span{display:flex;align-items:center;gap:7px}
+.group em{font-size:10px;font-style:normal;color:#eacd90;background:#55482d55;border-radius:4px;padding:2px 6px}
+output{font:13px/1.3 var(--mono);color:var(--accent);white-space:nowrap}
+input[type=range]{display:block;width:100%;appearance:none;outline-offset:0;margin:5px 0 0;height:23px;padding:0;background:transparent;cursor:pointer;touch-action:pan-y;--bar:linear-gradient(to right,#64cfc1 var(--pct),#354555 var(--pct))}
+input[type=range]::-webkit-slider-runnable-track{background:var(--bar);height:4px;border-radius:8px}
+input[type=range]::-moz-range-track{background:var(--bar);height:4px;border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;box-shadow:0 1px 5px #0007;border:2px solid #a9fbef;background:#64ddca;width:14px;height:14px;border-radius:50%;margin-top:-5px}
+input[type=range]::-moz-range-thumb{box-shadow:0 1px 5px #0007;border:2px solid #a9fbef;background:#64ddca;width:10px;height:10px;border-radius:50%}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #64ddca20;background:#ecfffa}
+.notice{color:var(--mute);font-size:12px;gap:9px;align-items:flex-start;margin:23px 0 0;line-height:1.55}
+.notice .ic{width:15px;height:15px;margin-top:2px}
+[hidden]{display:none!important}
+dialog{background:var(--panel);color:var(--text);padding:25px;border:1px solid #405161;border-radius:16px;width:min(510px,94vw);max-height:90dvh;box-shadow:0 24px 70px #0007}
+dialog::backdrop{background:#03070cc9;backdrop-filter:blur(4px)}
+dialog h2{font-size:21px;letter-spacing:-.5px}dialog h3{font-size:14px;margin-top:17px}dialog p{margin:5px 0;color:#b8c8d8;line-height:1.6;font-size:13.5px}
+dialog a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;font-size:13px;margin-top:16px}
+dialog a:hover{text-decoration:underline}
+dialog .ic{width:15px;height:15px}
+@media(min-width:1470px){#hint{display:block}}
+@media(max-height:890px){.row{margin:15px 0 12px}.sect,.block+.block .sect{margin:16px 0 10px}.block+.block{margin-top:13px}.control{margin-bottom:8px}.score{padding:13px;margin-top:13px}.measures{margin-top:12px}.notice{margin-top:15px}}
+@media(max-height:782px){:root{--nav:56px}.row{margin:10px 0}.control{margin-bottom:6px}.control input[type=range]{height:20px;margin-top:2px}.score{padding:11px}.sect,.block+.block .sect{margin:12px 0 9px}.sides button{height:31px}.measures{margin-top:8px}.notice{margin-top:11px}}
+@media(max-width:1090px){.head{padding:0 17px}.tabs{margin-left:0}.tabs button{padding:0 11px}.ghost span{display:none}.actions{gap:4px}.actions .ghost{width:34px}.product{top:18px}#viewport{top:52px}#axis{width:69px;height:69px}.legend{width:196px}}
+@media(max-width:875px){:root{--nav:104px;--gutter:17px}.head{display:grid;grid-template-columns:1fr auto;grid-template-rows:56px 48px;gap:0}.tabs{grid-row:2;grid-column:1/-1;justify-content:center}.tabs button{flex:1;max-width:205px;font-size:13px}.actions .outline{font-size:12px}.brand{font-size:19px}.brand>svg{width:29px;height:33px}main{display:block;height:auto;min-height:0}#scene{height:clamp(465px,64dvh,740px)}#viewport{inset:52px 0 78px}aside{border-left:0;border-top:1px solid var(--border);overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding-bottom:24px}.row,.sides,.notice,#results{grid-column:1/-1}.block+.block{margin:0;border:0}.block+.block .sect{margin-top:16px}.sect{margin:16px 0 10px}.row{margin:14px 0 10px}.score{margin-top:13px}.foot{bottom:18px}.legend{width:212px}}
+@media(max-width:540px){:root{--gutter:14px}.head{padding:0 13px}.tabs button{padding:0 5px;font-size:12px;gap:6px}.tabs .ic{width:16px}.brand{gap:7px}.actions .outline{padding:0 9px}.product{top:13px}.product small{font-size:10px}.product h1{font-size:23px;margin:1px 0 3px}.product p{font-size:11px}.product p svg.ic{width:13px;height:13px}#axis{height:64px;width:64px;top:8px;right:9px}.tool{padding:3px;gap:0}.tool button{min-width:30px;height:32px}.tool .sep{margin:0 2px}#mesh span,#zoomval{display:none}.tool button#mesh{padding:0 5px}.foot{bottom:16px}.legend{width:min(42vw,194px)}.legtitle{font-size:11.5px}.ticks,.legtitle span{font-size:10px}.ramp{margin:6px 0;height:6px}aside{display:block;padding:0 18px 20px}.control{margin-bottom:11px}.control input[type=range]{height:24px}.score{padding:14px}.measures strong{font-size:24px}#viewport{inset:67px 0 66px}.block+.block{border-top:1px solid var(--border);margin-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Offline model picker, common camera and two dimensionally matched viewports */
+#scene{display:grid;grid-template-rows:58px minmax(0,1fr) 88px}
+.labNav,.labNav a,.viewActions,.tileTop,.selectModel,.depthNote,.rankLine,.scoreLine,.rankRow,.modelItem,.numbers{display:flex;align-items:center}
+.labNav{justify-content:space-between;padding:0 var(--gutter);gap:10px;border-bottom:1px solid #293747;background:#101823c7}
+.labNav a{gap:8px;color:#c5d3e2;text-decoration:none;font-size:13px;font-weight:510}
+.labNav a:hover{color:var(--accent)}
+#amount{font:12px var(--mono);letter-spacing:-.3px;background:#233344;border-radius:5px;padding:3px 6px}
+.viewActions{gap:7px}.viewActions .ic{width:16px;height:16px}.viewActions button{min-height:33px;padding:0 10px}
+#compare[aria-pressed=true],#rank{background:#193a3f;border:1px solid #32605f;color:var(--accent)}
+#compare[aria-pressed=true]:hover,#rank:hover{background:#22494b}
+#info{padding-inline:7px}
+.tabs{margin-left:0}
+#tiles{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.dual #tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{display:grid;grid-template-rows:auto minmax(0,1fr);isolation:isolate;min-width:0;min-height:0;position:relative}
+.tile+.tile{border-left:1px solid #344556}
+.tileTop{z-index:2;justify-content:space-between;gap:8px;padding:15px var(--gutter) 0}
+.dual .tileTop{padding-inline:clamp(10px,1.3vw,26px)}
+.selectModel{position:relative;max-width:100%;min-width:0;flex:0 1 auto;padding:7px 12px 7px 7px;gap:12px;border:1px solid #324355;background:#152130ef;border-radius:12px;text-align:left;justify-content:flex-start}
+.selectModel:hover{background:#1b2c3d;border-color:#528587}
+.selectModel .ic{margin-left:7px;color:var(--accent);width:20px}
+.photoWrap{width:60px;height:60px;display:grid;place-items:center;position:relative;border-radius:8px;background:#edf2f7;flex-shrink:0}
+.photoWrap img,.modelItem img,.rankRow img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;display:block;padding:2px;box-sizing:border-box}
+.photoWrap img{position:absolute;inset:0}
+.letter{display:none;border-radius:5px;height:19px;width:19px;place-items:center;font:700 12px var(--mono);background:var(--accent);color:#0b2124}
+.dual .letter{display:grid}
+.photoWrap .letter{position:absolute;top:-11px;left:-11px;box-shadow:0 0 0 2px var(--base)}
+#tile1 .letter,.scoreLine+.scoreLine .letter{background:#9dc6ff}
+.modelName{min-width:0;display:flex;flex-direction:column;gap:3px}
+.modelName>span{font:600 10.5px var(--mono);letter-spacing:1.55px;color:var(--accent);text-transform:uppercase}
+.modelName strong{font-size:clamp(20px,1.65vw,27px);letter-spacing:-.55px;font-weight:600;line-height:1.18}
+.modelName small{color:#b4c6d9;font-size:12.5px;line-height:1.35}
+.dual .modelName strong{font-size:clamp(16px,1.2vw,21px)}
+.dual .photoWrap{width:50px;height:50px}
+#axis{position:static;width:66px;height:66px;flex-shrink:0}
+.dual #axis{display:none}
+.dual .selectModel{width:100%;max-width:435px}
+.dual .selectModel .ic{margin-left:auto}
+#tiles .viewBox{position:relative;inset:auto;min-width:0;min-height:0;outline-offset:-3px;touch-action:none;cursor:grab;overflow:hidden}
+#tiles .viewBox.dragging{cursor:grabbing}#tiles .viewBox[data-view=cut]{cursor:default;touch-action:pan-y}
+.drawing,.overlay{position:absolute;width:100%;height:100%;inset:0;user-select:none;pointer-events:none}
+#tiles .overlay{overflow:hidden}
+.inspect{position:absolute;z-index:4;border:1px solid #455666;border-radius:7px;background:#0d1722f7;padding:8px 11px;font:12px var(--mono);white-space:nowrap;pointer-events:none;box-shadow:0 5px 14px #0004}
+.tool #force{padding-inline:9px}
+.tool #force[aria-pressed=true]{color:#ffca91;background:#412e24}
+#hint{display:none}
+.score{padding:10px 12px}
+.scoreHead{display:grid;grid-template-columns:1fr 70px 70px;color:var(--mute);font-size:11.5px;gap:5px}
+.scoreLine{display:grid;grid-template-columns:1fr 70px 70px;gap:5px;font:600 14px var(--mono);padding-top:7px}
+.scoreLine+.scoreLine{border-top:1px solid #354354;margin-top:8px}
+.scoreLine .letter{height:17px;width:17px;font-size:11px}
+.scoreLine>span:not(.status),.scoreHead>span:not(:first-child){text-align:right}
+.scoreLine .status{font:550 12px/1.35 'Segoe UI',system-ui,sans-serif}
+.dualScore .letter{display:grid}
+.dualScore .status:before{display:none}
+#results .status{line-height:1.5}
+.depthRow{margin-top:11px}.depthRow .control{margin:0}.depthNote{gap:7px;font-size:11.5px;color:#a6bacf;justify-content:space-between}
+.depthNote button{font-size:11px;color:var(--accent);text-decoration:underline;text-underline-offset:2px;padding:3px}
+.depthRow .group>span{flex-wrap:wrap;row-gap:2px}
+#chooser,#ranking{padding:18px 20px;overscroll-behavior:contain}
+#chooser{position:fixed;inset:auto;margin:0;width:min(410px,calc(100vw - 20px));padding:12px;max-height:min(85dvh,670px)}
+#chooser::backdrop{background:#050a1080;backdrop-filter:none}
+#chooser h2{font-size:16px;margin-left:7px}
+#chooser a{margin:12px 7px 4px;font-size:12px}
+#options{display:grid;gap:4px;margin-top:6px}
+.modelItem,.rankOpen{padding:8px;gap:11px;text-align:left;border-radius:9px;justify-content:flex-start;line-height:1.36;min-width:0}
+.modelItem{border:1px solid transparent;width:100%}
+.modelItem img,.rankRow img{width:43px;height:43px;border-radius:7px;flex-shrink:0;background:#edf2f7}
+.thumbName{display:grid;gap:2px;min-width:0}
+.thumbName b{font-weight:570;font-size:13px}
+.thumbName small{font-size:11.5px;color:#a5b8cd}
+.modelItem:hover,.rankOpen:hover{background:#233342}
+.modelItem[aria-pressed=true]{background:#193539;border-color:#33635f}
+.modelItem .ic,.slotMarker{margin-left:auto;color:var(--accent)}
+.slotMarker{font:600 11px var(--mono)}
+#ranking{width:min(720px,94vw)}
+#rankList{margin-top:14px}
+.rankRow,.rankLine{display:grid;grid-template-columns:23px minmax(142px,1fr) 82px 82px 86px;gap:5px;align-items:center;border-bottom:1px solid var(--border);padding:3px 0}
+.rankLine{color:#afc3d8;font-size:12px;padding:5px 0}
+.rankLine span:nth-child(n+3),.rankRow>span:nth-child(n+3){text-align:right}
+.rankRow>span{font:13px var(--mono);color:#c6d5e7}
+.rankRow .rankScore{font-size:15px}
+.rankRow .thumbName small{font-size:11px}.rankRow img{width:39px;height:39px}
+.rankRow>.rankOpen{display:flex;min-width:0;width:100%;gap:9px}
+#ranking .fineprint{font-size:12px;margin:12px 0}
+.rankActions{margin-top:15px}
+@media(min-width:1650px){#hint{display:block}}
+@media(max-width:1260px){.tool #force span{display:none}.tool #force{padding-inline:0}.legend{width:clamp(185px,20vw,255px)}.tabs button{padding-inline:12px}.head{gap:10px}}
+@media(max-width:1130px){#tiles .tileTop{padding:12px 12px 0}.dual .modelName small{font-size:11px}.dual .selectModel{gap:8px;padding-right:6px}.dual .photoWrap{width:41px;height:41px}.dual .modelName strong{font-size:15px}.tool #mesh span{display:none}.tool button#mesh{padding-inline:0}.actions #reset span{display:none}.head .actions button{padding-inline:9px}}
+@media(max-width:1000px){.actions #rank span{display:none}.tool #zoomval{display:none}.legend{width:180px}.scoreLine,.scoreHead{grid-template-columns:1fr 65px 65px}.scoreLine .status{font-size:11.5px}.labNav{padding-inline:14px}.viewActions{gap:3px}.viewActions button{padding:0 6px}.tool button{min-width:32px}}
+@media(max-height:790px){#scene{grid-template-rows:46px minmax(0,1fr) 69px}.foot{bottom:14px}#tiles .tileTop{padding-top:10px}.photoWrap{height:46px;width:46px}.modelName strong{font-size:18px}.selectModel{padding-block:5px}#axis{width:55px;height:55px}.modelName small{font-size:11.5px}#hint{bottom:24px}}
+@media(max-width:875px){.actions #rank span{display:inline}.labNav{padding-inline:16px}.tileTop{padding:12px 15px 0}#scene{height:clamp(550px,72dvh,760px);grid-template-rows:50px minmax(0,1fr) 74px}.scoreHead,.scoreLine{grid-template-columns:1fr 25% 25%}.legend{width:204px}.modelName strong{font-size:19px}.selectModel{padding:6px 9px 6px 6px}.photoWrap{width:50px;height:50px}.dual .selectModel{max-width:none}.modelName small{font-size:12px}.block{min-width:0}.scoreLine .status{font-size:13px}}
+@media(max-width:660px){.dual #tiles{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}.dual .tile+.tile{border-left:0;border-top:1px solid #384657}#scene.dual{height:clamp(750px,99dvh,1000px)}.dual .modelName{gap:1px}.dual .modelName>span{font-size:9px}.dual .modelName strong{font-size:14px}.dual .photoWrap{width:37px;height:37px}.dual .selectModel{padding:5px 10px 5px 5px}.viewActions button{font-size:12px}.labNav{padding-inline:10px;gap:5px}.labNav a{gap:4px}.labNav .ic{width:15px}.viewActions .ic{width:15px}#amount{font-size:11px;padding:2px 4px}.foot{bottom:15px}.tool button{min-width:29px}.tool .ic{width:16px}.tool{gap:0;padding:3px}.legend{width:155px}.legtitle{font-size:11px}.ticks,.legtitle span{font-size:10px}.rankLine,.rankRow{grid-template-columns:13px 1fr 49px 49px 54px;gap:3px}.rankLine{font-size:10px}.rankRow>span,.rankRow .rankScore{font-size:11px}.rankRow img{display:none}.rankRow>.rankOpen{padding:6px 1px}.rankRow .thumbName b{font-size:11px}.rankRow .thumbName small{font-size:10px}#ranking{padding:14px}.labNav .outline{min-height:31px}}
+@media(max-width:530px){.actions #rank span{display:none}.viewActions button{padding-inline:6px}#reference .ic,#compare .ic{display:none}.modelName strong{font-size:16px}#tiles .selectModel{gap:7px}.modelName small{font-size:11px}.selectModel .ic{margin-left:auto}.modelName>span{font-size:10px}#axis{width:47px;height:47px}.foot{gap:14px;left:11px;right:11px}.legend{flex:1;max-width:165px}.tool .sep{margin-inline:2px}#scene{height:clamp(500px,68dvh,710px)}}
+@media(max-width:394px){.labNav a>span{display:none}.labNav a::after{content:'Liste'}.labNav a strong{display:none}.tool button{min-width:25px;height:30px}.viewActions button{font-size:11.5px}#axis{display:none}.tool .ic{width:15px}.tool #mesh,.tool #force{min-width:25px}.tabs button{font-size:11.5px;gap:4px}.tabs .ic{width:15px}}
+
+#scene.studio{background:radial-gradient(ellipse at 50% 46%,#354353,#212e3e 41%,#0d1620 92%)}
+#scene.studio.dual{background:radial-gradient(ellipse 32% 57% at 25% 44%,#344555,transparent),radial-gradient(ellipse 32% 57% at 75% 44%,#344555,transparent),#101a26}
+#scene.studio:before{opacity:.42}
+#partPicker{pointer-events:auto;background:#111b26ed;border:1px solid #405065;display:flex;padding:4px;gap:3px;border-radius:11px;align-items:center}
+#partPicker button{padding:0 12px;color:#cad6e5;font-size:13px;font-weight:580;border-radius:7px;height:35px}
+#partPicker button:hover{background:#263544}
+#partPicker button[aria-pressed=true]{background:var(--accent);color:#082825}
+.modelName .tagline{display:flex;align-items:center;gap:9px;white-space:nowrap;line-height:1.2}
+.modelName .tagline i{font:550 10px/1.35 'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;padding:1px 5px;border-radius:4px;color:#9cf3e7;background:#204742}
+.modelName .tagline i.schematic{color:#bcc8db;background:#304053}
+#about .manufacturer{display:flex;flex-flow:row wrap;gap:4px 14px}
+#about .manufacturer a{margin-top:5px}
+#scene .foot{z-index:2}
+@media(max-width:1260px){#partPicker button{padding-inline:9px}}
+@media(max-width:1010px){#partPicker button{font-size:12px;padding-inline:8px}}
+@media(max-width:660px){#scene.studio.dual{background:radial-gradient(ellipse 65% 35% at 50% 27%,#344555,transparent),radial-gradient(ellipse 65% 35% at 50% 73%,#344555,transparent),#101a26}#partPicker{gap:1px;padding:3px}#partPicker button{height:32px;padding-inline:7px;font-size:11.5px}}
+@media(max-width:418px){#partPicker{gap:0;padding:2px}#partPicker button{padding-inline:5px;font-size:11px}.foot{gap:5px;left:8px;right:8px}}
+@media(max-width:360px){#partPicker button{padding-inline:3px;font-size:10px}.tool .sep{display:none}.foot{left:5px;right:5px;gap:3px}}
+
+/* Head view. Keep the two comparative viewports equal in size. */
+#onHead,.parameterTabs,.block{grid-column:1/-1}
+.parameterTabs,.opacityPair,.adjustLine{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.parameterTabs{margin-top:16px;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--border)}
+.parameterTabs button{position:relative;font-size:13px;font-weight:600;height:36px;color:#a6b8c9}
+.parameterTabs button[aria-pressed=true]{color:var(--accent)}
+.parameterTabs button[aria-pressed=true]:after{content:'';position:absolute;inset:auto 2px -1px;background:var(--accent);height:2px;border-radius:4px}
+.parameterTabs button:hover{background:#1b2734}
+.opacityPair{gap:20px;margin-top:16px}
+.opacityPair .control{margin:0}.opacityPair output{font-size:12px}
+.opacityPair .group{font-size:12px;color:#c9d6e0;gap:3px}
+.adjustLine{margin-top:8px}
+.adjustLine button{background:#202d3b;border:1px solid #354555;color:#d9e7f2;height:35px;font-size:12.5px;font-weight:550;gap:7px;border-radius:8px}
+.adjustLine button:hover{filter:brightness(1.15)}
+.adjustLine #doCenter{background:var(--accent);color:#082825;border-color:transparent}
+.adjustLine #windowEar[aria-pressed=true]{color:var(--accent);background:#193a3f;border-color:#32605f}
+.adjustLine svg.ic{width:16px;height:16px}
+#report,.adjustText{color:#a7bacd;font-size:12px;line-height:1.55;margin-top:10px}
+#report{color:#a1e2d5}
+.zoneLine{margin-top:9px;padding-top:8px;border-top:1px solid #354354;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.zoneLine>span{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#acbdd0}
+.zoneLine b{font:13px var(--mono);letter-spacing:-.2px}
+.scoreLine small{font-size:11px;color:#bdd2e2}
+#results .contactTitle{color:var(--mute);font-size:11.5px;margin-left:4px}
+#results .status{white-space:normal}
+#scene.bust .viewBox.canMove{cursor:move}#scene.bust .viewBox.canLift{cursor:ns-resize}
+#scene.bust.studio{background:radial-gradient(ellipse at 50% 46%,#2d4051,#182736 48%,#0d1620 92%)}
+#scene.bust .overlay{filter:drop-shadow(0 1px 3px #0002)}
+#scene.bust .modelName .tagline i{letter-spacing:.1px}
+#scene.bust .foot{align-items:flex-end}
+aside .block+.block{border:0;margin-top:0}
+#moveTip{font-size:12px;color:var(--mute);margin:12px 0 8px;line-height:1.5}
+#sitzBlock{padding-bottom:2px}
+@media(min-width:876px) and (max-width:1180px){.head{padding:0 12px}.tabs{gap:1px}.tabs button{padding:0 9px;font-size:13px}.brand{gap:7px}.actions{gap:4px}}
+@media(min-width:876px) and (max-width:1040px){.head .actions #rank span{display:none}.tabs button{gap:6px;padding:0 7px}.head .tabs .ic{width:15px}}
+@media(max-height:870px){.row{margin:12px 0 10px}.opacityPair{margin-top:11px}.parameterTabs{margin-top:9px}.adjustLine{margin-top:6px}.parameterTabs button{height:30px}.sect,.block+.block .sect{margin:13px 0 10px}}
+@media(max-height:765px){.scoreLine{padding-top:5px}.adjustLine button{height:31px}.opacityPair{margin-top:8px}}
+@media(max-width:875px){#scene.bust{height:clamp(490px,69dvh,780px)}#scene.bust.dual{height:clamp(550px,72dvh,780px)}.opacityPair,.parameterTabs{margin-top:12px}.adjustLine{margin-top:4px}.parameterTabs button{height:34px}.block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px}.sect,.adjustText,#moveTip{grid-column:1/-1}.depthRow{margin-top:4px}}
+@media(max-width:660px){#scene.bust.dual{height:clamp(800px,104dvh,1060px)}.tabs button{gap:5px;padding-inline:3px}.head .tabs .ic{display:none}}
+@media(max-width:540px){.block{display:block}.head .tabs{gap:3px}.head .tabs button{font-size:12px}.head .tabs button[aria-selected=true]:after{inset-inline:1px}.head .tabs #tab-cut{flex:1.25}.opacityPair .group{font-size:12px}}
+@media(max-width:368px){.head .tabs button{font-size:11px}.adjustLine button{font-size:11.5px}}
+
+.modelBox{background:#162431;border:1px solid #334456;border-radius:10px;padding:11px 12px;margin:12px 0}
+.topline{display:flex;gap:6px;justify-content:space-between;font-size:12px;align-items:center}
+.topline b{font-weight:550}.topline span{color:#ffd69d;font-size:11px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0 0}
+.three label{color:#b4c6d9;font-size:11px}
+.three input{color:#9beddf;border:1px solid #344d5c;border-radius:6px;display:block;width:100%;margin-top:5px;font:14px var(--mono);background:#101b25;padding:7px;min-height:32px}
+.restorePad{color:#a7dfda;font-size:11px;text-decoration:underline;margin-top:8px}
+.publicNotes{display:flex;font-size:12px;color:#b8c5d3;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;grid-column:1/-1}
+.publicNotes a,.doclink{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.publicNotes a:hover,.doclink:hover{color:white}
+.photoWrap,.modelItem .previewIcon,.rankOpen .previewIcon{background:#182f3f}
+.previewIcon{display:grid;place-items:center;flex-shrink:0;border-radius:8px}
+.previewIcon svg{width:37px;height:37px}.photoWrap svg{width:80%;height:80%}
+#tableLink{white-space:nowrap}
+.demoNote{margin:12px 0;color:#a8bed2;font-size:12px;line-height:1.55;grid-column:1/-1}
+#headNote{color:#ffd285}
+@media(max-width:875px){.modelBox{grid-column:1/-1}}
+@media(max-width:660px){.rankOpen .previewIcon{display:none}}
+.eliteControls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;padding:10px 12px;border:1px solid #554b39;border-radius:10px;background:#282722}
+.eliteControls span{font-size:12px;color:#e3c88a}.eliteControls small{display:block;color:#bbc4cd;font-size:11px}.eliteControls button{font-size:12px;min-height:33px;padding:4px 9px;border-radius:7px;background:#e6c994;color:#24221b;font-weight:600;white-space:nowrap}
+.photoWrap{background:#edf2f7}.photoWrap img{object-fit:contain}.doclink{display:inline-block}
+</style>
+</head>
+<body>
+<header class="head">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 38 42" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M4 20C2 4 21-2 30 9c8 10-2 17-5 24-3 7-14 8-17 0"/><path d="M8 24C3 10 18 4 25 12c6 7-3 13-5 18-1 2-4 4-7 1"/><path d="M12 22c-2-9 9-11 9-4 0 3-3 4-4 8"/></svg>Ohrlabor<small>3D</small></div>
+ <nav class="tabs" role="tablist" aria-label="Ansicht"><button role="tab" id="tab-head" aria-selected="true" aria-controls="scene" data-view="head"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21v-4c-2-2-3-4-3-7a8 8 0 0 1 16-1l1 4h-3v4a1 1 0 0 1-1 1h-4v3M5 11V8a6 6 0 0 1 12 0"/><rect x="7" y="7" width="5.6" height="8" rx="2.5"/></svg>Am Kopf</button><button role="tab" id="tab-fit" aria-selected="false" aria-controls="scene" data-view="fit"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="10"/><ellipse cx="12" cy="12" rx="4" ry="6.5"/></svg>Muschel</button><button role="tab" id="tab-cut" aria-selected="false" aria-controls="scene" data-view="cut"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H4v18h4m8-18h4v18h-4M2 12h20M12 2v3m0 14v3M12 8v1m0 6v1"/></svg>Querschnitt</button><button role="tab" id="tab-all" aria-selected="false" aria-controls="scene" data-view="all"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5M3 14c0-1.6.7-2 2-2h1q2 0 2 2v5q0 2-2 2H5q-2 0-2-2zM21 14c0-1.6-.7-2-2-2h-1q-2 0-2 2v5q0 2 2 2h1q2 0 2-2z"/></svg>Headset</button></nav>
+ <div class="actions"><button id="rank" class="outline" aria-haspopup="dialog" title="Rangliste zum gewählten Ohr" aria-label="Rangliste"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V9h5v10M10 19V4h5v15m2 0v-7h4v7M2 19h20"/></svg><span>Rangliste</span></button><button id="info" class="ghost" aria-label="Modellinfos" title="Modellinfos"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></svg></button><button class="outline" id="reset" title="Alle Maße und Ansichten zurücksetzen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7"/></svg><span>Zurücksetzen</span></button></div>
+</header>
+<main>
+ <section id="scene" role="tabpanel" aria-labelledby="tab-head">
+  <div class="labNav">
+   <a id="tableLink" href="Headset-Vergleich.html" title="Auswahl in der Vergleichstabelle bearbeiten"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Tabelle</span><strong id="amount"></strong></a>
+   <div class="viewActions">
+    <button class="ghost" id="reference" aria-label="Mit PC 363D vergleichen" title="Mit der Referenz PC 363D vergleichen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M2 12h3m14 0h3m-10 7v3m0-20v3"/></svg><span>Mit PC 363D</span></button>
+    <button class="ghost" id="swap" hidden title="Seiten tauschen" aria-label="Seiten tauschen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg></button>
+    <button class="outline" id="compare" aria-pressed="false" title="Direktvergleich ein- oder ausschalten"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v16h5zm11 0h-5v16h5M12 2v20"/></svg><span>Direktvergleich</span></button>
+   </div>
+  </div>
+  <div id="tiles">
+   <article id="tile0" class="tile" >
+    <div class="tileTop">
+     <button class="selectModel" id="select0" aria-haspopup="dialog" aria-label="Modell A wählen">
+      <span class="photoWrap"><img id="photo0" alt=""><b class="letter">A</b></span>
+      <span class="modelName"><span class="tagline"><span id="brand0"></span><i hidden id="material0"></i></span><strong id="name0"></strong><small id="meta0"></small></span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+     </button>
+       <button id="axis" title="Gerade ausrichten" aria-label="Gerade ausrichten"><svg id="gizmo" viewBox="0 0 84 84" aria-hidden="true"></svg></button>
+    </div>
+    <div class="viewBox" id="viewport" tabindex="0" data-view="fit" role="group" aria-label="Modell A drehen">
+     <canvas class="drawing" id="model"></canvas>
+     <svg class="overlay" id="labels" aria-hidden="true"></svg>
+     <div class="inspect" id="tip" hidden></div>
+    </div>
+   </article>
+   <article id="tile1" class="tile" hidden>
+    <div class="tileTop">
+     <button class="selectModel" id="select1" aria-haspopup="dialog" aria-label="Modell B wählen">
+      <span class="photoWrap"><img id="photo1" alt=""><b class="letter">B</b></span>
+      <span class="modelName"><span class="tagline"><span id="brand1"></span><i hidden id="material1"></i></span><strong id="name1"></strong><small id="meta1"></small></span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+     </button>
+
+    </div>
+    <div class="viewBox" id="viewportB" tabindex="0" data-view="fit" role="group" aria-label="Modell B drehen">
+     <canvas class="drawing" id="modelB"></canvas>
+     <svg class="overlay" id="labelsB" aria-hidden="true"></svg>
+     <div class="inspect" id="tipB" hidden></div>
+    </div>
+   </article>
+  </div>
+  <div class="foot">
+   <div id="partPicker" role="group" aria-label="Ansicht des Headsets" hidden>
+    <button id="part-whole" aria-pressed="true">Gesamt</button>
+    <button id="part-outside" aria-pressed="false">Außen</button>
+    <button id="part-inside" aria-pressed="false">Innen</button>
+   </div>
+   <div id="heatLegend" class="legend"><div class="legtitle">Abstand <span>mm</span></div><div class="ramp"></div><div class="ticks"><span>−2</span><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10+</span></div></div>
+   <div class="tool" aria-label="Ansicht anpassen">
+    <button id="minus" aria-label="Verkleinern" title="Verkleinern"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="zoomval" aria-label="Zoom zurücksetzen" title="Zoom zurücksetzen">100 %</button>
+    <button id="plus" aria-label="Vergrößern" title="Vergrößern"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="fit" aria-label="Ansicht einpassen" title="Ansicht einpassen (0)"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="force" aria-label="Anpresskraft in der Headset-Ansicht anzeigen" title="Anpresskraft in der Headset-Ansicht anzeigen" aria-pressed="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h7l-3-3m3 3-3 3M22 12h-7l3-3m-3 3 3 3M12 4v16"/></svg><span>Kraft</span></button>
+    <div class="sep"></div><button id="mesh" aria-label="Drahtgitter ein- oder ausblenden" title="Drahtgitter ein- oder ausblenden" aria-pressed="true"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v10M7.5 19.5v-10l9-5M3 12l9 5 9-5"/></svg><span>Gitter</span></button>
+   </div>
+  </div>
+  <div id="hint">Ziehen zum Drehen &nbsp; · &nbsp; Scrollen zum Zoomen</div>
+ </section>
+ <aside aria-label="Passform einstellen">
+  <div class="publicNotes"><span id="headNote">Offline</span><a href="hinweise.html">Quellen &amp; Datenschutz</a></div>
+  <div class="row"><h2>Beispielkopf</h2><button class="pill" id="roll" title="Ein neues synthetisches Ohrpaar erzeugen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="16" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="12" cy="12" r="1.5"/></g></svg>Neu würfeln</button></div>
+  <div class="sides" role="group" aria-label="Ohr auswählen"><button aria-pressed="true" data-side="0"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.6 9a7.4 7.4 0 1 1 13.6 4c-1.3 2-3.1 3-3.6 5a4.5 4.5 0 0 1-8.8-.5M8 9a4 4 0 1 1 7.5 2M8 9c0 3 3 1 3 4 0 1.3-.9 2-2 2"/></svg>Linkes Ohr</button><button aria-pressed="false" data-side="1"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.6 9a7.4 7.4 0 1 1 13.6 4c-1.3 2-3.1 3-3.6 5a4.5 4.5 0 0 1-8.8-.5M8 9a4 4 0 1 1 7.5 2M8 9c0 3 3 1 3 4 0 1.3-.9 2-2 2"/></svg>Rechtes Ohr</button></div>
+  <div id="eliteControls" class="eliteControls" hidden><div><span id="eliteMicStatus">Zweitmikro aktiv</span><small>Simulation · Mute per Taste</small></div><button id="eliteMic" title="Mikrofon im Modell bewegen">Mikro ausziehen</button></div>
+  <p class="demoNote">4 gemessene Polsteröffnungen · 15 Beispielmaße. Alle Tiefen starten bei 23 mm als Beispiel. <a class="doclink" href="hinweise.html#messung">Selber messen</a></p>
+  <div class="score" id="results" role="status" aria-live="polite"></div>
+  <div id="onHead">
+   <div class="opacityPair">
+    <label class="control"><span class="group"><span>Kopf</span><output id="headOpacityNum" for="headOpacity"></output></span><input type="range" id="headOpacity" min="0" max="100" step="1"></label>
+    <label class="control"><span class="group"><span>Headset</span><output id="setOpacityNum" for="setOpacity"></output></span><input type="range" id="setOpacity" min="0" max="100" step="1"></label>
+   </div>
+   <div class="adjustLine">
+    <button id="windowEar" aria-pressed="true" title="Ohrfarben auch durch die Außenschale anzeigen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3.5"/></svg>Ohrfenster</button>
+    <button id="doCenter" title="Bügel anlegen und für beide Ohren zentrieren"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9V4h5m10 0h5v5M2 15v5h5m10 0h5v-5M8 12h8m-4-4v8"/></svg>Anpassen</button>
+   </div>
+   <div id="report" role="status" aria-live="polite" hidden></div>
+  </div>
+  <div class="parameterTabs" role="group" aria-label="Einstellungen">
+   <button id="p-sitz" aria-pressed="true">Sitz</button>
+   <button id="p-kopf" aria-pressed="false">Kopf</button>
+   <button id="p-ohr" aria-pressed="false">Ohren</button>
+  </div>
+  <section class="block" id="kopfBlock" hidden><h3 class="sect"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21v-4c-2-2-3-4-3-7a8 8 0 0 1 16-1l1 4h-3v4a1 1 0 0 1-1 1h-4v3M5 11V8a6 6 0 0 1 12 0"/><rect x="7" y="7" width="5.6" height="8" rx="2.5"/></svg>Kopfform</h3>
+   <label class="control"><span class="group"><span>Kopfbreite</span><output id="widthNum" for="width"></output></span><input type="range" id="width" min="134" max="174" step="1"></label>
+<label class="control"><span class="group"><span>Scheitel bis Kinn</span><output id="heightNum" for="height"></output></span><input type="range" id="height" min="202" max="244" step="1"></label>
+<label class="control"><span class="group"><span>Ohrposition vorne / hinten</span><output id="exNum" for="ex"></output></span><input type="range" id="ex" min="-10" max="10" step="1"></label>
+<label class="control"><span class="group"><span>Ohrposition oben / unten</span><output id="eyNum" for="ey"></output></span><input type="range" id="ey" min="-12" max="12" step="1"></label>
+   <p class="adjustText">Die Muscheln folgen der Ohrposition. Breite und Höhe passen den Bügel automatisch an. Alle Kopfmaße sind synthetisch.</p>
+  </section>
+  <section class="block" id="ohrBlock" hidden><h3 class="sect"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4.6 9a7.4 7.4 0 1 1 13.6 4c-1.3 2-3.1 3-3.6 5a4.5 4.5 0 0 1-8.8-.5M8 9a4 4 0 1 1 7.5 2M8 9c0 3 3 1 3 4 0 1.3-.9 2-2 2"/></svg>Ohrform</h3>
+   <label class="control"><span class="group"><span>Höhe</span><output id="hNum" for="h"></output></span><input type="range" id="h" min="48" max="83" step="0.5"></label>
+<label class="control"><span class="group"><span>Breite</span><output id="wNum" for="w"></output></span><input type="range" id="w" min="24" max="49" step="0.5"></label>
+<label class="control"><span class="group"><span>Abstand vom Kopf</span><output id="dNum" for="d"></output></span><input type="range" id="d" min="10" max="35" step="0.5"></label>
+<label class="control"><span class="group"><span>Ohrneigung</span><output id="angleNum" for="angle"></output></span><input type="range" id="angle" min="-20" max="20" step="1"></label>
+  </section>
+  <section class="block" id="sitzBlock"><h3 class="sect"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3m-4 4-3 3-3-3"/></svg>Ohrmuschel</h3>
+<div id="modelBox" class="modelBox"><div class="topline"><b id="modelNote"></b><span id="dataNote"></span></div>
+<div class="three"><label>Höhe · mm<input aria-label="Innenhöhe A in Millimetern" type="number" id="mheight" step="0.5" min="40" max="90" required></label>
+<label>Breite · mm<input aria-label="Innenbreite A in Millimetern" type="number" id="mwidth" step="0.5" min="28" max="66" required></label>
+<label>Kraft · N<input aria-label="Optionale Bügelkraft A in Newton" type="number" id="mforce" min="0" max="10" step=".01" placeholder="–"></label></div>
+<button class="restorePad" id="dataReset">Öffnung und Kraft zurücksetzen</button></div>
+<div id="modelBoxB" class="modelBox"><div class="topline"><b id="modelNoteB"></b><span id="dataNoteB"></span></div>
+<div class="three"><label>Höhe · mm<input aria-label="Innenhöhe B in Millimetern" type="number" id="mheightB" step="0.5" min="40" max="90" required></label>
+<label>Breite · mm<input aria-label="Innenbreite B in Millimetern" type="number" id="mwidthB" step="0.5" min="28" max="66" required></label>
+<label>Kraft · N<input aria-label="Optionale Bügelkraft B in Newton" type="number" id="mforceB" min="0" max="10" step=".01" placeholder="–"></label></div>
+<button class="restorePad" id="dataResetB">Öffnung und Kraft zurücksetzen</button></div>
+   <label class="control"><span class="group"><span>Vertikaler Sitz</span><output id="dyNum" for="dy"></output></span><input type="range" id="dy" min="-12" max="12" step="0.5"></label>
+<label class="control"><span class="group"><span>Horizontaler Sitz</span><output id="dxNum" for="dx"></output></span><input type="range" id="dx" min="-10" max="10" step="0.5"></label>
+<label class="control"><span class="group"><span>Muscheldrehung</span><output id="pivotNum" for="pivot"></output></span><input type="range" id="pivot" min="-18" max="18" step="1"></label>
+<label class="control"><span class="group"><span>Kippwinkel</span><output id="cantNum" for="cant"></output></span><input type="range" id="cant" min="-10" max="10" step="1"></label>
+<label class="control"><span class="group"><span>Bügelhöhe</span><output id="archNum" for="arch"></output></span><input type="range" id="arch" min="-5" max="12" step="0.5"></label>
+<div class="depthRow" id="depthRow">
+ <label class="control"><span class="group"><span><span id="depthLabel">Innentiefe</span><em id="depthType"></em></span><output id="depthNum" for="depth"></output></span><input type="range" id="depth" min="12" max="36" step=".5"></label>
+ <div class="depthNote"><span id="depthFrom"></span><button class="undoDepth" id="undo">Zurücksetzen</button></div>
+</div>
+<div class="depthRow" id="depthRowB">
+ <label class="control"><span class="group"><span><span id="depthLabelB">Innentiefe</span><em id="depthTypeB"></em></span><output id="depthBNum" for="depthB"></output></span><input type="range" id="depthB" min="12" max="36" step=".5"></label>
+ <div class="depthNote"><span id="depthFromB"></span><button class="undoDepth" id="undoB">Zurücksetzen</button></div>
+</div>
+  </section>
+  <p id="moveTip" hidden>Muschel ziehen, am Scheitel den Bügel verstellen. Zum Drehen daneben ziehen.</p>
+  <p class="notice"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h7l-3-3m3 3-3 3M22 12h-7l3-3m-3 3 3 3M12 4v16"/></svg><span>Die Farben zeigen den Abstand. Negative Werte bedeuten Überlappung. Aus der Bügelkraft lässt sich der Druck am Ohr allein nicht bestimmen.</span></p>
+ </aside>
+</main>
+<dialog id="chooser" aria-labelledby="chooseTitle">
+ <div class="split"><h2 id="chooseTitle">Headset wählen</h2><form method="dialog"><button class="iconbtn" aria-label="Schließen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+ <div id="options"></div>
+ <a id="editLink" href="Headset-Vergleich.html"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Auswahl in der Tabelle ändern</a>
+</dialog>
+<dialog id="ranking" aria-labelledby="rankTitle">
+ <div class="split"><h2 id="rankTitle">Rangliste</h2><form method="dialog"><button class="iconbtn" aria-label="Schließen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+ <p id="rankIntro"></p>
+ <div id="rankList"></div>
+ <p class="fineprint">Sortiert nach dem kleineren der beiden Abstände. Negative Werte bedeuten Überlappung. Für die Anpresskraft gibt es keine Punkte. Die Reihenfolge bewertet nur die gewählten Maße am synthetischen Ohr. Modelle mit Beispielmaßen eignen sich nicht für einen belastbaren Produktvergleich.</p>
+ <div class="split rankActions"><button id="best" class="outline"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v16h5zm11 0h-5v16h5M12 2v20"/></svg>Top 2 vergleichen</button><button id="rankExit" class="ghost">Schließen</button></div>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <div class="split"><h2 id="aboutTitle">So liest du das Modell</h2><form method="dialog"><button class="iconbtn" aria-label="Schließen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+ <h3>Am Kopf</h3>
+ <p>Ziehe eine Muschel direkt am Modell nach oben, unten, vorn oder hinten. Ziehen am Scheitel hebt und senkt den Bügel. Ziehen im freien Bereich dreht die Ansicht. Zum präzisen Einstellen gibt es unter „Sitz“ Regler für Position, Drehung und Kippwinkel.</p>
+ <p>Das Modell folgt der Kopfbreite und den Ohren fortlaufend. „Anpassen“ setzt Bügelabstand und Kippwinkel neutral und sucht eine gemeinsame Ausrichtung mit möglichst viel Platz für beide Ohrränder. Im Vergleich gibt Modell A die Position für beide vor. Der Kippwinkel verändert auch den freien Raum zum Treiber.</p>
+ <p>Die beiden Prozentregler steuern die Deckkraft. Das Ohrfenster hält die Heatmap durch die jeweilige Muschel hindurch sichtbar. Für eine geschlossene Ansicht das Ohrfenster ausschalten und beide Regler auf 100 % stellen. „Headset“ zeigt die separate Produktansicht in Ruheposition.</p>
+ <p>Die Kontaktwerte an der vorderen oberen Polsterkante und am Scheitel sind geometrische Schätzungen im Modell. Null bedeutet Berührung, negative Werte eine Überschneidung. Die farbigen Markierungen ersetzen keine Kraftmessung. Federsteifigkeit, tatsächliche Gelenkanschläge, individuelle Polsterverformung und Brille werden nicht berechnet.</p>
+ <h3>Produktansichten</h3>
+ <p>Alle 19 Ansichten sind eigene schematische 3D-Modelle. Schalen, Bügel und Oberflächen dienen der Orientierung. „Am Kopf“ passt die Darstellung an die gewählte Kopfform an. „Headset“ zeigt eine freie Ansicht und die Innen- und Außenseite der gewählten Muschel. Beim Arctis Nova Elite lässt sich das Mikro im Modell ein- und ausziehen.</p>
+ <a href="hinweise.html#bilder" rel="noreferrer">Darstellung und Grenzen der Simulation</a>
+ <h3>Woher kommen die Maße?</h3>
+ <p>Die Öffnungen von PC 363D, MMX 130 Wireless, MMX 230 Wireless und Atlas Air wurden von Hand gemessen. Alle anderen starten mit demselben frei gewählten Beispielmaß von 62 × 42 mm. Bei der Tiefe sind 23 mm für alle Geräte ein Beispiel. Unter „Sitz“ kannst du die Werte je Modell verändern. Die Eingaben gelten nur für diese Seite und gehen beim Neuladen verloren.</p>
+ <p>Miss Höhe und Breite an der freien Innenseite des unbelasteten Polsters. Miss die Innentiefe von der Auflagefläche bis zur Treiberabdeckung. Die Simulation skaliert vereinfachte Innenkonturen auf diese Maße. Einzelheiten des Gehäuses und Farben können vom Produkt abweichen.</p>
+ <h3>Anpresskraft am Bügel</h3>
+ <p>Trägst du einen Messwert in Newton ein, zeigt „Kraft“ in der Frontansicht die Richtung der Kraft. Beide Pfeile stehen für dieselbe Messung. Die Skala reicht von 0 bis 10 N. Brillenbügel, Schaumstoff und Federmechanik beeinflussen die tatsächliche Druckverteilung.</p>
+ <h3>Abstand in Millimetern</h3><p>Für jeden Punkt zählt der kleinere Abstand zur Innenwand des Polsters oder zur Treiberebene. Die Markierung am Ohrläppchen bezieht sich auf das unterste Fünftel des Ohrs. Die Muschelansicht blendet das Gehäuse aus und zeichnet das Ohr immer im Vordergrund.</p>
+ <p>Rot und Orange markieren Überschneidung oder Kontakt. Bis 2 mm Spiel gilt hier als knapp. Die Schwelle dient nur der Orientierung. Brille, Polsterverformung, Haut und Bügelkraft sind nicht simuliert.</p>
+ <h3>Bedienung</h3><p>Ziehe das Modell oder nutze die Pfeiltasten. Die Achsen richten es frontal aus. Mit dem Mausrad oder zwei Fingern zoomst du. Ein Doppelklick setzt die Ansicht zurück. In der Muschelansicht zeigt die Maus lokale Abstände an.</p>
+ <a id="sourcesLink" href="Headset-Vergleich.html">Maße und Quellen in der Vergleichstabelle <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a>
+</dialog>
+
+<script id="modell">
+'use strict';
+/* Local model in millimetres. X posterior, Y down, Z outwards from head.
+   All shell geometry is illustrative. Four openings have measured dimensions. */
+const TAU=Math.PI*2, sin=Math.sin, cos=Math.cos, hypot=Math.hypot;
+const cap=(x,a,b)=>Math.max(a,Math.min(x,b));
+const smooth=t=>(t=cap(t,0,1))*t*(3-2*t);
+const fade=(lo,hi,x)=>smooth((x-lo)/(hi-lo));
+const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const unit=([x,y,z])=>{let l=Math.sqrt(x*x+y*y+z*z)||1;return [x/l,y/l,z/l]};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const colors=[[-2,[249,65,84]],[0,[255,125,64]],[2,[255,213,94]],[4,[111,230,167]],[6,[39,202,199]],[8,[62,154,229]],[10,[70,114,200]]];
+function heat(d){
+ for(let i=1;i<colors.length;i++){let [v,c]=colors[i],[u,b]=colors[i-1];if(d<=v)return blend(b,c,cap((d-u)/(v-u),0,1))}
+ return colors[colors.length-1][1].slice()
+}
+const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
+function spline(p,t,loop=false){
+ let n=p.length,u=t*(loop?n:n-1),k=Math.floor(u),f=u-k;
+ let at=i=>p[loop?(i+n)%n:cap(i,0,n-1)],a=at(k-1),b=at(k),c=at(k+1),d=at(k+2);
+ return b.map((v,i)=>v+.5*f*((c[i]-a[i])+f*((2*a[i]-5*v+4*c[i]-d[i])+f*(-a[i]+3*v-3*c[i]+d[i]))));
+}
+function ridge(ctrl){
+ let line=Array.from({length:ctrl.length*5+1},(_,i)=>spline(ctrl,i/(ctrl.length*5)));
+ return (x,y)=>{let r=0;
+ for(let j=1;j<line.length;j++){
+  const p=line[j-1],q=line[j],dx=q[0]-p[0],dy=q[1]-p[1],u=x-p[0],v=y-p[1];
+  let f=cap((u*dx+v*dy)/(dx*dx+dy*dy||1),0,1),w=p[2]+f*(q[2]-p[2]),d=((u-f*dx)**2+(v-f*dy)**2)/(w*w);
+  if(d<6)r=Math.max(r,(p[3]+f*(q[3]-p[3]))*Math.exp(-d));
+ }return r}
+}
+// Smooth stylized helix, bifurcating antihelix, concha, tragus and free lobe.
+const contour=[[-14,-3],[-17,-12],[-17.8,-20.4],[-14,-28],[-6.3,-31.6],[1,-31.9],[8.6,-29.3],[14.3,-23.9],[17.5,-16.2],[17.8,-7.2],[15.1,3.8],[10.9,14.4],[8.1,22.7],[4.3,29.3],[-1.4,32],[-7.3,30.8],[-10.8,26.8],[-11.4,20.3],[-12.6,14],[-15.6,9.3],[-15,5.5],[-13.7,1.8]];
+const folds=[
+ ridge([[-15,-12,2,1],[-13,-8,2.4,4.1],[-9,-5.7,2.35,6.1],[-5.7,-4.7,2,4.5],[-1.1,-3,1.7,.3]]),
+ ridge([[-6,-26,1.9,.3],[0,-22.3,2.4,3.5],[4.6,-16.2,3.1,5.3],[7,-9,3.9,6.1],[7.2,-2.8,3.7,6.4],[5.3,3.4,3.4,5.8],[2.5,9.5,3.4,5.1],[-.2,13,3.4,4.6],[-4.7,14.9,2.5,.4]]),
+ ridge([[-10.2,-13,1.6,0],[-5.6,-14,2,3.9],[.6,-14,2.1,4.9],[5,-12,3,5.3],[7,-9,3.5,5]]),
+ ridge([[-13.8,3.4,2.2,1],[-11.5,5.8,2.65,7],[-10.8,9.8,2.9,6.7],[-11.1,13.3,2.5,0]])
+];
+const gridU=168,gridV=80;
+let shape;
+function earTemplate(){
+ if(shape)return shape;
+ let raw=[],mx=-1e9,mn=1e9,top=1e9,bottom=-1e9,maxZ=0;
+ for(let i=0;i<gridU;i++){
+  const [x0,y0]=spline(contour,i/gridU,true),row=[];
+  for(let j=0;j<=gridV;j++){
+   let f=j/gridV,r=Math.sin(f*1.52)/Math.sin(1.52),x=x0*r,y=y0*r,edge=(1-r)*hypot(x0,y0);
+   let g=(a,b,w,h)=>Math.exp(-((x-a)**2/w**2+(y-b)**2/h**2));
+   let lobe=fade(12,25,y),rim=1-fade(9,24,y);
+   if(x<0)rim*=1-fade(-12,-3,y);
+   let lip=Math.exp(-((edge-2.95)**2)/6.7)*rim;
+   let bowl=g(-3,4,8,7.8)+.53*g(-3,-8,7,4.5),hole=g(-7.3,6.3,2.8,3.5);
+   let branches=Math.max(folds[1](x,y),folds[2](x,y));
+   let undulation=folds[0](x,y)+branches+folds[3](x,y);
+   let z=8.2+.148*x-.05*y+lip*8.6+undulation+4.0*g(-1.3,12,3.4,3.4)+4.8*g(-2,24,9.2,8.6)-4.5*bowl-2.9*hole-1.6*g(-4,-18.7,5.8,3.35);
+   z=Math.max(1.2,z-(3.4+lobe*2.15)*Math.exp(-edge/1.1));
+   let shade=cap(1-.24*bowl-.56*hole-.19*g(-3,-18,6,3)-.19*rim*Math.exp(-((edge-7)**2)/5.5)+.07*lip,.32,1.06);
+   row.push([x,y,z,shade,edge]);maxZ=Math.max(maxZ,z);
+   mn=Math.min(mn,x);mx=Math.max(mx,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }raw.push(row);
+ }
+ return shape=raw.map(row=>row.map(([x,y,z,ao,e])=>[(x-mn)/(mx-mn)-.5,(y-top)/(bottom-top)-.5,z/maxZ,ao,e]));
+}
+// Only measured apertures carry dimensions in the catalogue.
+const catalog=[
+ {
+  "id": "pc363",
+  "make": "Sennheiser",
+  "name": "PC 363D",
+  "measured": [
+   70,
+   40
+  ]
+ },
+ {
+  "id": "delta",
+  "make": "ASUS",
+  "name": "ROG Delta II"
+ },
+ {
+  "id": "bsv3p",
+  "make": "Razer",
+  "name": "BlackShark V3 Pro"
+ },
+ {
+  "id": "alpha2",
+  "make": "HyperX",
+  "name": "Cloud Alpha 2"
+ },
+ {
+  "id": "hs80v2",
+  "make": "Corsair",
+  "name": "HS80 v2 MAX"
+ },
+ {
+  "id": "h9ii",
+  "make": "Sony",
+  "name": "INZONE H9 II"
+ },
+ {
+  "id": "h5",
+  "make": "Sony",
+  "name": "INZONE H5"
+ },
+ {
+  "id": "gprox3",
+  "make": "Logitech",
+  "name": "G PRO X3"
+ },
+ {
+  "id": "g535",
+  "make": "Logitech",
+  "name": "G535 Lightspeed"
+ },
+ {
+  "id": "g435",
+  "make": "Logitech",
+  "name": "G435"
+ },
+ {
+  "id": "g522",
+  "make": "Logitech",
+  "name": "G522 Lightspeed"
+ },
+ {
+  "id": "a20x",
+  "make": "Astro",
+  "name": "A20 X"
+ },
+ {
+  "id": "elite",
+  "make": "SteelSeries",
+  "name": "Arctis Nova Elite"
+ },
+ {
+  "id": "mmx130",
+  "make": "beyerdynamic",
+  "name": "MMX 130 Wireless",
+  "measured": [
+   60,
+   50
+  ]
+ },
+ {
+  "id": "mmx230",
+  "make": "beyerdynamic",
+  "name": "MMX 230 Wireless",
+  "measured": [
+   60,
+   45
+  ]
+ },
+ {
+  "id": "atlas",
+  "make": "Turtle Beach",
+  "name": "Atlas Air",
+  "measured": [
+   60,
+   55
+  ]
+ },
+ {
+  "id": "gprox",
+  "make": "Logitech",
+  "name": "G PRO X2 LIGHTSPEED"
+ },
+ {
+  "id": "nova7",
+  "make": "SteelSeries",
+  "name": "Arctis Nova 7 Gen 2"
+ },
+ {
+  "id": "hd598",
+  "make": "Sennheiser",
+  "name": "HD 598"
+ }
+];
+// The per-model dimensions scale a procedural opening without retaining scan data.
+// The same parametric aperture is used by the distance field, the 3D meshes
+// and the central cut. Where no shape was measured the silhouette is an estimate.
+function aperture(md,c,s){
+ let xx=c,yy=s;
+ if(md.id==='delta'&&c<0)xx=c*(1+.475*(1-c*c));
+ if(md.id==='hs80v2'&&c<0)yy=s*(1-(1-md.short/md.height)*c*c);
+ return [md.rx*xx,md.ry*yy]
+}
+const demoOpening=[62,42],demoDepth=23;
+const ellipseCache=Array.from({length:25},(_,i)=>[cos(i*TAU/96),sin(i*TAU/96)]);
+function resizePad(m,h,w){
+ m.h=m.height=Number(h);m.w=m.width=Number(w);m.rx=m.width/2;m.ry=m.height/2;
+ m.short=m.height*.8;
+ m.custom=['delta','hs80v2'].includes(m.id);
+ m.coarse=ellipseCache.map(([x,y])=>[x*m.rx,y*m.ry]);
+ if(m.custom){
+  const n=192,points=Array.from({length:n},(_,i)=>aperture(m,cos(TAU*i/n),sin(TAU*i/n)));
+  const segments=new Float64Array(5*n);
+  points.forEach(([x,y],j)=>{
+   let [u,v]=points[(j+1)%n];u-=x;v-=y;
+   segments.set([x,y,u,v,1/(u*u+v*v)],5*j)
+  });
+  m.edges=segments;
+ }
+}
+function basePads(){
+ catalog.forEach((m,i)=>{
+  m.i=i;m.force=null;m.base=demoDepth;m.adjusted=false;
+  resizePad(m,...(m.measured||demoOpening))
+ })
+}
+basePads();
+function gap(x,y,md=catalog[0]){
+ if(md.custom){
+  let a=md.edges,best=Infinity,inside=false;
+  for(let i=0;i<a.length;i+=5){
+   const u=x-a[i],v=y-a[i+1],dx=a[i+2],dy=a[i+3];
+   if((v<0)!==(v<dy)&&u<v*dx/dy)inside=!inside;
+   const f=cap((u*dx+v*dy)*a[i+4],0,1);
+   const d=(u-f*dx)**2+(v-f*dy)**2;
+   if(d<best)best=d
+  }
+  return (inside?1:-1)*Math.sqrt(best)
+ }
+ const A=md.rx,B=md.ry,D=B*B-A*A;
+ x=Math.abs(x);y=Math.abs(y);let min=Infinity,idx=0;
+ for(let i=0;i<25;i++){let p=md.coarse[i],d=(x-p[0])**2+(y-p[1])**2;if(d<min){min=d;idx=i}}
+ let a=idx*TAU/96;
+ for(let j=0;j<4;j++){
+  let v=sin(a),c=cos(a),df=D*(c*c-v*v)+A*x*c+B*y*v;
+  if(df<.000001)break;
+  a=cap(a-(D*v*c+A*x*v-B*y*c)/df,0,Math.PI/2);
+ }
+ let dist=Math.sqrt((A*cos(a)-x)**2+(B*sin(a)-y)**2);
+ return (x*x/(A*A)+y*y/(B*B)>1?-1:1)*dist;
+}
+const factory=()=>({ears:[{h:63,w:33,d:17,angle:4},{h:65,w:34,d:20,angle:3}],side:0,head:bustDefaults(),dx:0,dy:0,depths:catalog.map(m=>m.base)});
+function earProjection(s,which){return projectEar(s,which)}
+function simulate(s,which=s.side,md=catalog[0]){
+ const project=earProjection(s,which),depth=s.depths[md.i];
+ let res={pad:Infinity,driver:Infinity,lobe:null,min:null,which,md,depth};
+ res.rows=earTemplate().map(row=>row.map(q=>{
+  let p=project(q),pad=gap(p[0],p[1],md),driver=depth-p[2],d=Math.min(pad,driver);
+  let sample={p,pad,driver,d,v:q[1],ao:q[3],edge:q[4]};
+  if(!res.min||d<res.min.d)res.min=sample;
+  if(q[1]>=.297&&(!res.lobe||d<res.lobe.d))res.lobe=sample;
+  res.pad=Math.min(res.pad,pad);res.driver=Math.min(res.driver,driver);
+  return sample;
+ }));return res;
+}
+// A tilted driver can be closest to a fold in the ear rather than its rim.
+function scoreModels(state,ids){
+ const project=earProjection(state,state.side);
+ const points=earTemplate().flatMap(row=>row.map(project));
+ let deepest=-Infinity;
+ for(let p of points)deepest=Math.max(deepest,p[2]);
+ return ids.map(i=>{
+  let pad=Infinity;
+  for(let p of points)pad=Math.min(pad,gap(p[0],p[1],catalog[i]));
+  const driver=state.depths[i]-deepest;
+  return {i,pad,driver,d:Math.min(pad,driver)}
+ }).sort((a,b)=>b.d-a.d||a.i-b.i)
+}
+function selectionFrom(hash){
+ const params=new URLSearchParams(hash.replace(/^#/,''));
+ const wanted=(params.get('modelle')||'').split(',');
+ let ids=catalog.filter(m=>wanted.includes(m.id)).map(m=>m.i);
+ if(ids.length<2)ids=catalog.map(m=>m.i);
+ const first=ids.find(i=>catalog[i].id===params.get('start'))??ids[0];
+ return {ids,chosen:[first,ids.find(i=>i!==first&&catalog[i].id!=='delta')??ids.find(i=>i!==first)],dual:ids.length===2&&!params.has('start')}
+}
+function tableHref(ids){return 'Headset-Vergleich.html#modelle='+ids.map(i=>catalog[i].id).join(',')}
+function mesh(n,m,fn,mat,wrap=false,lines=[0,0]){
+ let v=[],l=m+1;
+ for(let i=0;i<n+(wrap?0:1);i++)for(let j=0;j<=m;j++)v.push(fn(i/n,j/m,i,j));
+ return {n,m,l,v,mat,wrap,lines}
+}
+function surface(res,transform=p=>p){
+ let m=mesh(gridU,gridV,(s,t,i,j)=>transform(res.rows[i][j].p),'ear',true);
+ m.data=res.rows.flat();
+ return m;
+}
+function ovoid(c,r,mat='alloy',n=48,m=18,lines=[4,3]){
+ return mesh(n,m,(u,v)=>{let a=u*TAU,b=(v-.5)*Math.PI;return[c[0]+r[0]*cos(a)*cos(b),c[1]+r[1]*sin(a)*cos(b),c[2]+r[2]*sin(b)]},mat,true,lines);
+}
+function tube(path,r,mat,steps=40,flat=1,axis=[0,0,1],lines=[5,4],m=16){
+ let frames=Array.from({length:steps+1},(_,i)=>{
+  let p=spline(path,i/steps),t=unit(sub(spline(path,Math.min(1,(i+.02)/steps)),spline(path,Math.max(0,(i-.02)/steps))));
+  let f=unit(cross(t,axis)),g=unit(cross(f,t));return {p,f,g}
+ });
+ return mesh(steps,m,(u,v,i)=>{let {p,f,g}=frames[i],b=v*TAU;return p.map((a,k)=>a+r*(f[k]*cos(b)+flat*g[k]*sin(b)))},mat,false,lines)
+}
+const padProfile=[[20,35,23],[20,35,19],[20,35,13],[20,35,7],[20.6,35.6,4],[22,37,2],[24.5,39.5,.65],[27.5,42.5,0],[31,46,.2],[34.5,49,1.3],[37,51.3,3.6],[38.3,52.7,6.7],[38.8,53.1,10.5],[38.65,53,14.9],[37.9,52.3,19],[36.2,51.1,22],[34,49,23.5],[29,44,23.7],[24.4,39,23.6],[20,35,23]];
+// Offset the model aperture by the illustrated rim profile, keeping its padding thickness.
+function shellPoint(md,a,b,z,t){
+ if(md.id==='elite')return [(a<20?a*md.rx/20:md.rx+(a-20)*1.17)*cos(t),(b<35?b*md.ry/35:md.ry+(b-35)*1.22)*sin(t),z];
+ const c=cos(t),s=sin(t),[x,y]=aperture(md,c,s);
+ return [a<20?a*x/20:x+(a-20)*c,b<35?b*y/35:y+(b-35)*s,z]
+}
+function ring(profile,mat,n=96,lines=[4,2],md=catalog[0]){
+ return mesh(n,profile.length-1,(u,t,i,j)=>{let [a,b,z]=profile[j];return shellPoint(md,a,b,z,TAU*u)},mat,true,lines)
+}
+function cushion(depth,zoom,md=catalog[0]){
+ let profile=padProfile.map(([x,y,z])=>[x,y,z*depth/23]);
+ if(zoom)profile=Array.from({length:58},(_,i)=>spline(profile,i/57));
+ return ring(profile,'pad',zoom?192:96,zoom?[3,3]:[4,2],md)
+}
+function shell(depth,detail=true){
+ const p=depth,arr=[ring([[29,43,p],[35,50,p],[36,51,p+2],[35.8,50.9,p+4],[34,49,p+5],[34.8,50,p+7],[34,49,p+10],[32,46,p+14],[29,42,p+18],[25,38,p+20],[23,36,p+20.5],[22,35,p+19],[15,26,p+19],[0,0,p+19]],'shell',96,[4,1])];
+ arr.push(ring([[34,48,p+5],[35.1,50,p+5.4],[34.9,49.8,p+6.6]],'edge',96,[0,1]));
+ arr.push(ring([[24,37,p+20.4],[23.6,36.3,p+20.8],[23,35.4,p+20.5]],'edge',96,[0,1]));
+ if(detail){
+ for(let y=-30;y<=30;y+=5){
+  const w=Math.sqrt(1-y*y/1225)*22;
+  arr.push(tube([[-w,y,p+19.5],[0,y-1.05,p+20.4],[w,y,p+19.5]],1.37,'metal',16,.76,[0,0,1],[0,4],8))
+ }
+ }
+ return arr;
+}
+function assembly(depth,md=catalog[0]){
+ if(studioStyles[md.id])return studioAssembly(depth,md);
+ if(md.id==='elite')return eliteAssembly(md,'whole',0,depth);
+ if(md.i>=13)return archiveShell(depth,md);
+ if(md.i)return closedAssembly(depth,md);
+ const arr=[],w=72;
+ for(const sign of [-1,1]){
+  const p=depth;
+  let pieces=[materialPad(md,p),grille(p,md,sign),...shell(p)];
+  for(let f of [-1,1]){
+   const link=[[f*6,-75,p+8],[f*7,-55,p+9],[f*19,-39,p+11],[f*30,-20,p+9],[f*35,-3,p+7]];
+   pieces.push(tube(link,4.2,'shell',32,1,[0,0,1],[4,2]));
+   pieces.push(ovoid([f*34,-4,p+7],[3,6.6,6.6],'metal',32,10))
+  }
+  pieces.push(tube([[0,-88,p+7],[0,-73,p+8],[0,-56,p+9]],11,'shell',18,.58,[0,0,1],[3,2],24));
+  pieces.push(tube([[0,-70,p+8],[0,-68,p+8]],11.7,'metal',2,.61,[0,0,1],[1,1]));
+  pieces.push(ovoid([0,18,p+21],[14,14,4.3],'shell'));
+  pieces.push(ovoid([0,18,p+23],[12,12,4.3],'metal'));
+  if(sign===1){
+   pieces.push(tube([[0,18,p+25],[-15,22,p+26],[-47,36,p+23],[-88,41,p+8],[-125,42,p-18],[-147,42,p-48]],5.2,'shell',55,.79,[0,0,1],[5,2]));
+   pieces.push(ovoid([0,18,p+28],[6,6,2],'edge'));
+   pieces.push(tube([[-133,42,p-29],[-145,42,p-45],[-154,41,p-63]],7.3,'shell',14,.86,[0,0,1],[3,2]));
+   pieces.push(ovoid([-154,41,p-63],[5.3,7,5.3],'metal',24,10));
+   for(let j=0;j<6;j++)for(let k=-1;k<=1;k+=2)pieces.push(ovoid([-140-j*3.1,42+2.6*k,p-30-j*5.2],[1.65,1.7,1.7],'bronze',10,6,[0,0]));
+   pieces.push(tube([[-6,45,p+7],[-12,62,p+6],[-18,86,p],[ -22,102,p+1]],1.54,'shell',24,1,[0,0,1],[0,4],10));
+  } else pieces.push(ovoid([0,18,p+25],[10,10,3.8],'shell'));
+  for(let m of pieces){m.v=m.v.map(([x,y,z])=>[x,y,(w+z)*sign]);arr.push(m)}
+ }
+ const bow=(radius,yy,thick,width,mat,arc=1)=>mesh(96,24,(t,u)=>{
+  let a=(t-.5)*Math.PI*arc,b=TAU*u,soft=v=>Math.sign(v)*Math.pow(Math.abs(v),.63);
+  return [width*soft(cos(b)),-76-(yy+thick*soft(sin(b)))*cos(a),(radius+thick*soft(sin(b)))*sin(a)]
+ },mat,false,[4,2]);
+ arr.push(bow(w+depth+7,80,5.7,16.3,'shell'));
+ arr.push(bow(w+depth,72,8,14.4,'pad',.67));
+ arr.push(bow(w+depth+12,85.3,.8,13.4,'edge',.57));
+ return arr
+}
+function closeup(depth,md=catalog[0]){
+ const pad=cushion(depth,true,md);if(md.id==='elite')pad.mat='sageFabric';
+ let trim=ring([[35.8,50.9,depth-1],[36.3,51.2,depth+1],[36.3,51.2,depth+1.6],[35.8,50.8,depth+2.9],[34.3,49.8,depth+3.4],[32.4,47.5,depth+3.6],[31.6,47,depth+3.5],[30.8,46,depth+2.4],[29,44,depth+1],[22,37,depth+.2],[20,35,depth]],'rim',160,[4,2],md);
+ let driver=ring([[20,35,depth+.15],[19,34,depth+.12],[16,31,depth+.1],[12,24,depth+.1],[8,16,depth+.1],[4,8,depth+.1],[0,0,depth+.1]],'fabric',96,[6,1],md);
+ if(md.id==='elite'){driver.mat='sageLining';trim.mat='sageRim'}return [driver,pad,trim];
+}
+// Stylized closed shells. Differences in opening geometry are metric; outer parts are illustrative.
+function closedAssembly(p,md){
+ const arr=[],w=72,n=md.i,b=md.rx+15.2,h=md.ry+15;
+ const th=({delta:24,bsv3p:21,alpha2:24,hs80v2:20,h9ii:20,h5:19})[md.id]??22;
+ const floating=n===4||n===5,sony=n===5||n===6,rail=n===2,disc=n===3,arm=n===4||n===6;
+ const accent=n===5?'orange':rail?'ice':n===1?'rose':n===4?'blue':'metal';
+ const face=n===5?'orange':rail||n===6?'ice':'ink';
+ for(let side of [-1,1]){
+  const pieces=[materialPad(md,p),grille(p,md,side)];
+  const contour=[[31,46,p-.5],[35,49,p+.5],[36,50,p+3],[36,50,p+5],[34.5,49,p+6],[35.8,49.5,p+8],[35,49,p+th*.46],[33,47,p+th*.65],[30,44,p+th*.83],[27,40,p+th*.92],[24,37,p+th*.965],[21,34,p+th],[17,28,p+th*1.012],[9,17,p+th*1.02],[0,0,p+th*1.024]];
+  pieces.push(ring(contour,face,96,[6,2],md),ring([[35.7,49.8,p+5],[35.9,49.95,p+5.9],[35.3,49.3,p+6.6]],'edge',96,[0,1],md));
+  if(n===1||n===4)pieces.push(ring([[28.5,42,p+th*.91],[28,41.5,p+th*.93],[27.5,41,p+th*.94]],accent,96,[0,1],md));
+  if(disc){
+   pieces.push(ovoid([0,2,p+th],[b*.55,h*.53,3.8],'shell'));
+   pieces.push(ovoid([0,2,p+th+1.6],[b*.48,h*.47,3],'edge'));
+   pieces.push(badgeMesh(md.id,0,2,p+th+4.8,16,18,side))
+  }
+  if(n===1){
+   const f=[[0,-23,p+25],[-19,15,p+25],[-18,19,p+25],[19,19,p+25],[20,14,p+25],[1,-23,p+25],[0,-23,p+25]];
+   pieces.push(tube(f,.86,'rose',64,1),badgeMesh(md.id,5,9,p+25.6,9,6,side))
+  }
+  if(n===4)pieces.push(tube([[-8,2,p+20.9],[0,2,p+21.15],[8,2,p+20.9]],.92,'metal',20,.68));
+  if(n===6)pieces.push(tube([[-34,3,p+12],[-26,-22,p+17],[0,-32,p+20],[24,-22,p+17],[32,0,p+14]],1.3,'ink'));
+  if(rail)for(let y of [-17,-12,-7])pieces.push(tube([[-9,y,p+21],[0,y,p+21.5],[9,y,p+21]],.72,'metal',16,.52));
+  if(rail)pieces.push(ovoid([0,7,p+th],[9.2,9.2,7.3],'ice',32,12));
+  if(sony||floating){
+   pieces.push(tube([[0,-h+6,p+10],[0,-h-3,p+10],[0,-61,p+9],[0,-78,p+10]],floating?4:9,'shell',20,.68));
+   pieces.push(ovoid([0,-h+5,p+10],[9,6.7,7],'edge',24,12));
+  } else {
+   for(let f of [-1,1]){
+    let shape=[[f*(rail?16:6),-77,p+11],[f*(rail?20:9),-56,p+10],[f*(b-7),-33,p+10],[f*b,-10,p+8],[f*b,-3,p+8]];
+    pieces.push(tube(shape,rail?1.45:3.2,rail?'metal':'edge',26,rail?1:1.55));
+    pieces.push(ovoid([f*b,-3,p+8],[2.5,6,6],'metal',20,10))
+   }
+   pieces.push(tube([[0,-79,p+10],[0,-65,p+10],[0,-57,p+10]],rail?18:11,rail?'ice':'shell',10,.49))
+  }
+  if(side===1){
+   const q=p+10,y0=arm?18:30,x0=arm?-b*.45:-b*.65,len=n===6?136:151;
+   pieces.push(ovoid([x0,y0,q],[8,8,7.5],face,20,12));
+   pieces.push(tube([[x0,y0,q+3],[-45,36,q+6],[-83,47,q-4],[-118,47,q-19],[-len,45,q-49]],arm?4.7:2.55,arm?'shell':'metal',42,1));
+   pieces.push(ovoid([-len,45,q-49],[arm?13:12,arm?6:9,arm?6:10],rail?'fabric':'shell',32,16));
+  }
+  for(let m of pieces){m.v=m.v.map(([x,y,z])=>[x,y,(w+z)*side]);arr.push(m)}
+ }
+ const bow=(radius,yy,thick,width,mat,arc=1)=>mesh(84,20,(t,u)=>{
+  let a=(t-.5)*Math.PI*arc,b=TAU*u,soft=v=>Math.sign(v)*Math.pow(Math.abs(v),.63);
+  return [width*soft(cos(b)),-76-(yy+thick*soft(sin(b)))*cos(a),(radius+thick*soft(sin(b)))*sin(a)]
+ },mat,false,[4,2]);
+ arr.push(bow(w+p+10,floating?86:80,floating?2.45:5.7,rail?19:15.5,rail||n===6?'ice':'ink'));
+ if(floating)arr.push(bow(w+p+8,61,2.2,17,'pad',.92));
+ else arr.push(bow(w+p+4,72,8,15.2,'pad',.75));
+ if(rail)arr.push(bow(w+p+14,84.8,1,16,accent,.54));
+ return arr
+}
+const eliteOptions={extended:false};
+// A geometric inset with a satin finish. The pattern is computed on the mesh.
+function badgeMesh(id,x,y,z,rx,ry,side,mat='ink'){
+ const m=mesh(72,16,(u,v)=>[x+rx*v*cos(TAU*u),y+ry*v*sin(TAU*u),z+.78*(1-v*v)],mat,true,[8,4]);
+ const colors={hd598:[87,77,69],h9ii:[220,107,25],mmx230:[213,217,225],atlas:[58,66,79],nova7:[70,78,90],delta:[96,67,103],bsv3p:[182,199,217]};
+ const base=colors[id]||[63,76,92];
+ m.paint=m.v.map(([a,b])=>{
+  const u=(a-x)*side/rx,v=(b-y)/ry,r=hypot(u,v);
+  const gleam=10*(.4*u-.5*v)+4*Math.cos(4*u-2*v)+2*Math.sin(48*v);
+  return base.map(c=>c+gleam+(r>.94?10:0))
+ });
+ return m
+}
+// Standalone schematic shapes. All dimensions below are drawing parameters,
+// not claims about the construction or the interior space of a product.
+const studioStyles={
+ g535:{accent:'indigo',sling:true,corner:.72,cap:18,pivot:'fork',mic:'flip'},
+ g435:{accent:'citron',sling:false,corner:.68,cap:16,pivot:'slide',mic:'builtIn'},
+ g522:{accent:'aqua',sling:true,corner:.8,cap:22,pivot:'swing',mic:'stem'},
+ a20x:{accent:'coral',sling:true,corner:.64,cap:23,pivot:'swing',mic:'stem'},
+ gprox:{accent:'metal',sling:false,corner:.98,cap:23,pivot:'fork',mic:'foam'},
+ gprox3:{accent:'titanium',sling:false,corner:1,cap:24,pivot:'fork',mic:'foam'}
+};
+function studioAssembly(p,md){
+ const id=md.id,{accent,sling,corner,cap:depth,pivot,mic}=studioStyles[id];
+ const parts=[],base=72,R=md.rx+15,T=md.ry+15,disc=mic==='foam';
+ const curve=(x,s)=>Math.sign(x)*Math.pow(Math.abs(x),s);
+ for(const sign of [-1,1]){
+  const set=[materialPad(md,p),grille(p,md,sign)];
+  const rod=(path,r,mat,flat=1)=>set.push(tube(path,r,mat,28,flat,[0,0,1],[7,4],12));
+  const bead=(x,y,z,rx,ry,rz,mat)=>set.push(ovoid([x,y,z],[rx,ry,rz],mat,24,10,[6,5]));
+  const cup=(profile,mat)=>set.push(mesh(80,profile.length-1,(u,v,i,j)=>{
+   const [r,t,z,k=corner]=profile[j],angle=u*TAU;
+   return [curve(cos(angle),k)*r,curve(sin(angle),k)*t,p+z]
+  },mat,true,[8,2]));
+  const D=depth;
+  cup([[R-1,T-1,-1.3,1],[R,T,0,.98],[R+.8,T+.8,1.8,.92],[R+1,T+1,3],[R+.8,T+.8,4.2]],'rubber');
+  cup([[R+.8,T+.8,4],[R+1,T+1,4.35],[R+.9,T+.9,5.1],[R+.5,T+.5,5.5]],disc?'edge':accent);
+  cup([[R+.6,T+.6,5.25],[R+1,T+1,6.1],[R+1,T+1,D*.56],[R-.6,T-.6,D*.76],
+       [R-3,T-3,D*.9],[R-7,T-7,D*.97],[R-12,T-12,D],[0,0,D]],'graphite');
+  const front=p+D;
+  if(disc){
+   const radius=R*.77,color=id==='gprox3'?'titanium':'edge';
+   const face=mesh(88,21,(u,v)=>[radius*v*cos(TAU*u),radius*v*sin(TAU*u),front+.6+.55*(1-v*v)],color,true,[8,7]);
+   const tint=id==='gprox3'?[167,182,193]:[81,96,110];
+   face.paint=face.v.map(([x,y])=>{
+    const a=2*Math.atan2(y,x)+.36,r=hypot(x,y);
+    const glint=(19*cos(a)+6*sin(3*a)+5*sin(6*r))*Math.min(1,r/4);
+    return tint.map(c=>c+glint)
+   });
+   set.push(face);
+   cup([[radius+1,radius+1,D-.6,1],[radius+1,radius+1,D+.4,1],[radius,radius,D+1,1],[radius-.4,radius-.4,D+.6,1]],accent);
+  }else if(pivot==='swing'){
+   const radius=R*.71;
+   cup([[radius,radius,D-.5],[radius,radius,D+.2],[radius-1,radius-1,D+.8],[0,0,D+.8]],'shell');
+   const count=id==='g522'?7:5;
+   for(let j=0;j<count;j++){
+    const f=j-(count-1)*.5,y=4.2*f,x=radius*.8*Math.sqrt(1-(y/radius)**2);
+    rod([[-x,y-2,front+1],[-x*.3,y-1,front+1.15],[x,y+2,front+1]],.95,j===1?accent:'rubber',.64)
+   }
+  }else{
+   const width=R*.5;
+   for(let j=-1;j<2;j++)rod([[-width,4*j,front+.15],[0,4*j,front+.7],[width,4*j,front+.15]],.87,'liner',.82);
+   bead(0,T*.38,front,4,.9,1,accent)
+  }
+  // Each slider remains joined to the curved band at the rest position.
+  if(pivot==='fork'){
+   for(let d of [-1,1]){
+    rod([[d*5,-69,p+10],[d*9,-T-7,p+10],[d*(R*.82),-T*.73,p+9],[d*(R+2),-T*.32,p+9],[d*(R+2),-2,p+9]],disc?3.15:2.55,disc?'metal':'shell',1.25);
+    bead(d*(R+1),-2,p+9,3.8,5.6,5.6,'graphite')
+   }
+   rod([[0,-78,p+10],[0,-67,p+10],[0,-T-7,p+10]],10,'ink',.5)
+  }else if(pivot==='slide'){
+   for(let d of [-1,1])rod([[d*8,-77,p+10],[d*8,-55,p+10],[d*8,-T+3,p+10]],3,'graphite');
+   rod([[-10,-T,p+10],[0,-T,p+10],[10,-T,p+10]],3.8,'shell',1.28);
+   bead(0,-T+2,p+14,6,1.5,1.4,accent)
+  }else{
+   rod([[0,-79,p+10],[0,-62,p+10],[1,-T,p+10],[R*.76,-T*.75,p+10],[R+1,-T*.32,p+10],[R+1,1,p+10]],4.7,'ink',1.01);
+   bead(R+1,0,p+10,4,7,7,'graphite');
+   bead(R+4,0,p+10,1.2,4.6,4.6,accent)
+  }
+  if(sign===1){
+   bead(R*.76,20,p+9,5.6,8,2.95,'edge');
+   if(mic==='builtIn'){
+    for(let d of [-1,1])bead(-R*.69,10*d,p+D*.94,2,2,1.7,'liner')
+   }else{
+    const rigid=mic==='flip',y=rigid?8:T*.54,x=rigid?-R*.65:-R*.61,z=p+D*.65;
+    bead(x,y,z,rigid?9:5.5,rigid?9:5.5,6.3,'ink');
+    if(rigid)bead(x,y,z+6,4,4,1.1,accent);
+    const reach=rigid?126:140;
+    rod([[x,y,z],[-46,30,z+6],[-85,41,z-4],[-112,44,z-20],[-reach,42,z-51]],rigid?4.7:2.55,rigid?'graphite':'metal',rigid?.69:1);
+    bead(-reach,42,z-51,disc?13:10,disc?8:5.5,disc?9:5.8,disc?'fabric':'graphite');
+    if(!disc)bead(-reach,42,z-45.5,3.2,1.1,.67,accent)
+   }
+  }
+  for(const item of set){
+   for(const v of item.v)v[2]=sign*(base+v[2]);
+   parts.push(item)
+  }
+ }
+ const arch=(radius,rise,width,t,mat,span=1)=>parts.push(mesh(88,16,(u,v)=>{
+  const a=(u-.5)*Math.PI*span,b=TAU*v,d=t*curve(sin(b),.58);
+  return [width*curve(cos(b),.58),-76-(rise+d)*cos(a),(radius+d)*sin(a)]
+ },mat,false,[8,4]));
+ const outer=base+p+10;
+ arch(outer,sling?86:80,disc?16:15,sling?2.9:4.7,'graphite');
+ if(sling){
+  arch(outer-2,61,15.2,2.3,'textile',.96);
+  arch(outer-.2,62.9,14.3,.52,accent,.91)
+ }else arch(outer-6,72,14.6,8,'textile',.79);
+ for(const sign of [-1,1]){
+  parts.push(ovoid([0,-76,sign*outer],[15,6.2,5.3],'ink',32,12));
+  parts.push(ovoid([0,-75,sign*(outer+5.1)],[6.8,1.25,.84],accent,24,8))
+ }
+ return parts
+}
+function grille(depth,md,side){
+ // Acoustic scrim in front of the driver, drawn before the remote controls on the back of the cup.
+ const g=mesh(96,18,(u,v)=>shellPoint(md,22*v,37*v,depth-.8-.25*v*v,TAU*u),'liner',true,[12,6]);
+ g.paint=g.v.map(([x,y,z],i)=>{
+  let dark=(i%2===0?0:4)+8*(.5+.5*cos(x*2.35)*cos(y*2.25));
+  let r=Math.hypot(x/md.rx,y/md.ry);
+  const color=md.id==='hd598'?[53,42,38]:md.id==='h9ii'?[38,40,44]:[34,42,53];
+  return color.map(t=>t*(1-.46*r*r)+dark*(1-.45*r))
+ });
+ return g
+}
+function materialPad(md,p){
+ const item=cushion(p,true,md);
+ const base=md.id==='hd598'?[88,56,45]:md.id==='mmx230'||md.id==='mmx130'||md.id==='pc363'?[44,43,51]:[43,50,59];
+ item.mat='textile';item.paint=item.v.map(([x,y,z],i)=>{let v=(i*78.233+x*34.77+y*17.82+z*2.121);
+  let fabric=7*sin(v)*cos(x*y*5.7)+4*sin(x*3+y*2+z);
+  return base.map(c=>c+fabric)
+ });return item
+}
+function archiveShell(p,md){
+ const id=md.id,hd=id==='hd598',open=id==='mmx130',bey=open||id==='mmx230',atlas=id==='atlas',steel=id==='nova7';
+ const items=[],w=72,capColor=hd?'cream':id==='mmx230'?'pearl':'ink',band=hd?'cream':'ink';
+ const R=md.rx+18.8,T=md.ry+18.1;
+ for(let side of [-1,1]){
+  const set=[materialPad(md,p),grille(p,md,side)];
+  const ellipse=(rows,mat,lines=[8,2],cx=0,cy=0)=>mesh(96,rows.length-1,(u,v,i,j)=>[cx+rows[j][0]*cos(TAU*u),cy+rows[j][1]*sin(TAU*u),p+rows[j][2]],mat,true,lines);
+  const lens=(a,b,c,mat,th=1.6,x=0,y=0)=>set.push(ellipse([[a-2,b-2,c-1],[a,b,c],[a+.15,b+.15,c+th*.65],[a-1,b-1,c+th],[a-2,b-2,c+th]],mat,[8,2],x,y));
+  const round=(loc,r,mat)=>set.push(ovoid(loc,r,mat,36,14,[6,3]));
+  const rod=(path,r,mat,flat=1)=>set.push(tube(path,r,mat,36,flat,[0,0,1],[6,4],16));
+  const stop=hd?16:atlas?10:21;
+  set.push(ellipse([[R-4,T-4,-1],[R-1,T-1,.5],[R-1.2,T-1.3,4],[R-2.7,T-3.1,7],[R-6,T-6,stop-3],[R-11,T-11,stop],[0,0,stop]],capColor));
+  lens(R-1,T-1,2,hd?'wood':'rubber');
+  if(bey){
+   lens(R-3,T-3,6,'ink',2.4);
+   set.push(ellipse([[R-3,T-3,7],[R-4,T-4,9],[R-5,T-5,13],[R-8,T-9,17],[R-11,T-11,21],[0,0,21]],capColor));
+   if(open){
+    set.push(ellipse([[R-10,T-13,20],[R-11,T-14,22],[0,0,22]],'grillCopper'));
+    for(let i=-9;i<=9;i++){let y=i*3.2,a=Math.sqrt(Math.max(0,1-(y/33)**2))*30;
+     rod([[-a,y,p+22.1],[0,y,p+22.8],[a,y,p+22.1]],1.20,'ink',1.0)}
+    rod([[-22,-19,p+23],[-14,-3,p+24],[-6,21,p+23]],3.1,'ink');
+   }else lens(R-9,T-9,19.5,'pearl',1.8);
+   rod([[4,-80,p+9],[2,-57,p+9],[2,-44,p+9]],4.6,'ink',.76);
+   rod([[-R+3,-2,p+8],[-R+9,-25,p+7],[-13,-42,p+9],[3,-46,p+9],[20,-40,p+9],[R-5,-23,p+8],[R-2,-4,p+8]],4.3,'ink',1.25);
+   round([3,-48,p+10],[6,7,5],'ink')
+  }else if(atlas){
+   lens(45,45,7,'meshBlack',4);
+   set.push(ellipse([[42,42,8],[41,41,12],[0,0,12]],'ink'));
+   for(let i=0;i<42;i++){
+    let t=i*TAU/42;
+    rod([[26*cos(t),26*sin(t),p+12.1],[40*cos(t),40*sin(t),p+12.2]],.49,'meshBlack')
+   }
+   for(let i=0;i<8;i++){let a=TAU*(i+.28)/8;rod([[43*cos(a),43*sin(a),p+11],[31*cos(a-.09),31*sin(a-.09),p+17],[24*cos(a-.14),24*sin(a-.14),p+18]],1.15,'edge')}
+   lens(26,26,17,'metal',1.7);
+   set.push(badgeMesh(id,0,0,p+19.2,24.5,24.5,side,'edge'));
+   for(let k of [-1,1])rod([[k*11,-79,p+11],[k*10,-57,p+12],[k*18,-39,p+11]],2.6,'ink',1.2);
+   rod([[-16,-47,p+11],[16,-47,p+11]],4,'ink',.75)
+  }else if(hd){
+   lens(33,46,15,'wood',2.4,3);
+   lens(30.8,43.2,17,'metal',1.2,3);
+   set.push(badgeMesh(id,3,0,p+18.7,29,41.5,side,'ink'));
+   rod([[-2,-78,p+10],[-3,-57,p+10],[-22,-39,p+13],[-33,-17,p+13],[-34,10,p+12],[-25,34,p+10]],5.8,'cream',.82);
+   rod([[-4,-61,p+11],[0,-72,p+11]],10.4,'cream',.48);
+   if(side===1){rod([[-9,47,p+2],[-8,61,p+3],[-13,81,p+4],[-14,105,p-3]],1.52,'rubber');round([-10,50,p+2],[3,7,3],'rubber')}
+  }else if(steel){
+   lens(31,32,16,'ink',5.7);lens(27.5,27.5,21,'edge',1.8);
+   set.push(badgeMesh(id,0,0,p+23.45,25.9,25.9,side));
+   rod([[0,-77,p+8],[0,-49,p+9],[21,-37,p+9],[36,-9,p+7]],4.5,'ink',.89);
+   round([36,-10,p+8],[5.3,5.3,4.7],'metal');
+   round([-25,31,p+11],[5,7,6],'rubber')
+  }
+  if(!hd&&side===1){
+   const mx=atlas?-25:-20,my=atlas?30:28,z=p+(open?12:steel?15:19);
+   round([mx,my,z],[7,6.6,6.5],capColor);
+   if(!open&&!atlas&&!steel)round([mx,my,z+.3],[7.5,7.5,6],'grillCopper');
+   rod([[mx,my,z],[-48,38,z+2],[-82,45,z-1],[-111,44,z-17],[-135,39,z-51]],atlas?3.5:steel?1.95:2.55,'rubber');
+   round([-136,39,z-53],steel?[6,4,6]:atlas?[8,5.5,7]:[8.3,6.6,7],capColor);
+   round([-140,39,z-51],[3.3,4.2,3.8],'liner')
+  }
+  for(const q of set){q.v=q.v.map(([x,y,z])=>[x,y,(w+z)*side]);items.push(q)}
+ }
+ const bow=(radius,yy,thick,width,mat,arc=1)=>mesh(84,20,(t,u)=>{
+  let a=(t-.5)*Math.PI*arc,b=TAU*u,soft=v=>Math.sign(v)*Math.pow(Math.abs(v),.62);
+  return [width*soft(cos(b)),-76-(yy+thick*soft(sin(b)))*cos(a),(radius+thick*soft(sin(b)))*sin(a)]
+ },mat,false,[4,2]);
+ const branch=atlas||steel;
+ items.push(bow(w+p+10,branch?85:80,branch?2.45:5.7,atlas?18:16,band));
+ if(branch)items.push(bow(w+p+8,61,2.2,15,atlas?'meshBlack':'textile',.96));
+ else items.push(bow(w+p+4,72,8,15.2,hd?'wood':'textile',.80));
+ if(hd||bey)for(let side of [-1,1])items.push(ovoid([0,-78,side*(w+p+10)],[16.4,5.5,6],hd?'wood':capColor,32,12));
+ return items
+}
+function eliteAssembly(md,part,side,depth=demoDepth){
+ const p=25,full=part==='whole',out=[];
+ for(const sign of [-1,1]){
+  if(!full&&(side?-1:1)!==sign)continue;
+  const set=[],detail=(c,r,mat)=>set.push(ovoid(c,r,mat,24,12,[4,3]));
+  const pad=cushion(depth,true,md);pad.mat='sageFabric';
+  set.push(pad,ring([[20,35,p+.3],[17,28,p-.3],[11,19,p-1],[0,0,p-1.6]],'sageLining',96,[6,2],md));
+  const capRings=(pr,mat,n=112,lines=[7,2])=>mesh(n,pr.length-1,(u,v,i,j)=>[pr[j][0]*cos(TAU*u),pr[j][1]*sin(TAU*u),pr[j][2]],mat,true,lines);
+  set.push(capRings([[34,37,22],[41.4,46,22.6],[42.2,47.3,24],[41.7,47.3,26],[40.6,46,29],[39,44,31.2],[36.3,41,33],[33,37,34.8],[29,31.5,35],[0,0,35]],'sage'),
+    capRings([[41,46.6,23.2],[42.6,47.8,23.6],[42.6,47.9,24.3]],'edgedark'),
+    capRings([[34,37,32.4],[32.5,35,35.6],[31.7,33.6,39],[31.3,32,41],[30.4,30.5,42.4],[29,29,43.2]],'sageRim'),
+    capRings([[29.6,29.6,42.9],[29.6,29.6,43.6],[28.7,28.7,43.8],[27.2,27.2,43.75]],'edgedark'),
+    capRings([[28.7,28.7,43.5],[28.7,28.7,44.5],[28.3,28.3,45.1],[27.9,27.9,45.1],[26.8,26.8,45.1]],'sage')
+  );
+  const face=mesh(128,43,(u,v)=>[27.9*cos(TAU*u)*v,27.9*sin(TAU*u)*v,45.22+.9*(1-v*v)],'sage',true,[8,6]);
+  face.paint=face.v.map(([x,y])=>{
+   const r=hypot(x,y),spark=2*cos(1.7*y)+10*sin(.08*x+.04*y);
+   return (r>26.9?[202,164,92]:[157,169,166]).map(c=>c+spark)
+  });
+  set.push(face);
+  // One-sided metal yoke, cup pivot and height sleeve.
+  set.push(tube([[0,-62,35],[0,-53,37],[2,-46,36],[16,-40,35.5],[28,-31,33],[36,-19,30],[39,-6,27]],4.1,'gold',52,1.05,[0,0,1],[4,4],24));
+  set.push(tube([[0,-62.5,35],[0,-58,36],[0,-53,37]],6,'gold',12,.93,[0,0,1],[4,4],24));
+  detail([38,-6,27],[4.3,5.6,4.7],'gold');
+  detail([-16,-41.6,31],[3.3,2.7,2.2],'gold');
+  detail([-16,-42.2,31.7],[2.5,2.4,2.1],'sageLining');
+  detail([6,36,35],[9,1.5,2.4],'gold');
+  if(sign===1){
+   detail([-24,30,32],[5,4.5,5],'edgedark');
+   if(eliteOptions.extended){
+    set.push(tube([[-24,30,33],[-39,37,34],[-70,44,29],[-100,45,13],[-121,41,-10],[-135,36,-35]],1.95,'sage',50,1,[0,0,1],[5,4],12));
+    detail([-136,36,-37],[6,9,6.6],'sage');
+    detail([-140,35,-34],[2.6,6.2,5.4],'gold')
+   }else{
+    detail([-25,30,34],[4.2,4.1,5.1],'gold');
+    detail([-26,30,37.5],[2.9,2.8,1.8],'sageLining');
+   }
+  }
+  for(const item of set){
+   const face=part==='inside'?-1:1;
+   const dz=item===pad?0:depth-p;
+   item.v=item.v.map(([x,y,z])=>full?[x,y,(34+z+dz-.099*y)*sign]:[face*x*sign,y,face*(z+dz-depth/2)]);
+   out.push(item)
+  }
+ }
+ if(!full)return out;
+ function strip(radius,height,width,thickness,mat,drop){
+  const soft=x=>Math.sign(x)*Math.pow(Math.abs(x),.46);
+  return mesh(112,28,(t,v)=>{
+   const a=(t-.5)*Math.PI*1.04,c=TAU*v,R=soft(sin(c))*thickness;
+   return [soft(cos(c))*width,-drop-(height+R)*cos(a),(radius+R)*sin(a)]
+  },mat,false,[7,4])
+ }
+  const shift=depth-p;
+  out.push(strip(76+shift,75,18.3,5.4,'sageFabric',64),strip(70+shift,71,16.3,2,'sageRim',64),
+          strip(67+shift,66.5,15,1.7,'sageLining',58),strip(67+shift,66.5,14.4,1.8,'sageFabric',58));
+  for(let sign of [-1,1]){
+   out.push(ovoid([0,-62,sign*(76+shift)],[18.3,5.1,5.5],'sageFabric',40,14,[5,3]));
+   for(let i=0;i<3;i++)out.push(ovoid([0,-64-i*6,sign*(65.2+shift-i*.75)],[1.9,2,1.8],i===2?'edgedark':'sageRim',20,8,[0,0]));
+ }
+ return out
+}
+
+// Synthetic fitting bust. Coordinates are in mm, X points toward the occiput,
+// Y down from the ear line and positive Z toward the wearer's left ear.
+const bustDefaults=()=>({width:152,height:222,ex:0,ey:0,pivot:0,cant:0,arch:0});
+const skullProfile=[
+ [-128,  0, 0, 0],[-126,-20,22,17],[-120,-41,42,33],[-110,-61,59,48],
+ [-96,-76,74,60],[-81,-85,86,68],[-64,-91,93,73],[-48,-94,96,75],
+ [-34,-95,96,76],[-23,-94,95,76],[-12,-91,93,76],[0,-90,90,76],
+ [13,-89,83,75.2],[26,-89,73,72.8],[38,-88,61,69.9],[50,-86,45,66.6],
+ [61,-84,29,62],[71,-83,14,57],[80,-81,-5,52],[87,-74,-22,42],
+ [92,-65,-38,27],[94,-54,-54,0]
+];
+const neckProfile=[
+ [13,-17,63,29],[26,-20,66,34],[49,-35,67,42],[72,-38,63,41],
+ [98,-27,62,43],[118,-26,69,50],[136,-34,78,67],[148,-42,82,89],
+ [151,-42,82,90],[153,-40,81,89],[153,15,15,0]
+];
+const clayMat=[[156,178,192],10,[171,207,222]];
+const gauss=(x,s)=>Math.exp(-x*x/(s*s));
+function profileAt(rows,y){
+ let i=0;
+ while(i<rows.length-2&&rows[i+1][0]<y)i++;
+ return spline(rows,(i+cap((y-rows[i][0])/(rows[i+1][0]-rows[i][0]||1),0,1))/(rows.length-1))
+}
+function sideHeight(h,x,y){
+ const [_,f,r,w]=profileAt(skullProfile,y*222/h.height);
+ let rx=x>=0?r:-f;
+ if(rx<=0)return 0;
+ return h.width*w/152*Math.sqrt(Math.max(0,1-(x/rx)**2))
+}
+// Friendly stylised features, tied to the same moving skull as the ears.
+function smileLine(z){let t=z/28;return 37.5-6.1*t*t-2.6*t}
+function portrait(z,y){
+ const q=Math.abs(z),g=(a,b,u,v)=>gauss(q-a,u)*gauss(y-b,v);
+ let out=0,shade=1;
+ out+=5*g(0,-53,51,28)+4.8*g(31,-35,26,12)+2*g(5,-26,13,9);
+ out-=3.9*g(31,-14,24,16)+2.6*g(61,-19,10,17);
+ shade-=.18*g(32,-14,19,15);
+ out+=8.7*g(42,8,19,17)+4.8*g(28,16,19,18)-3.4*g(49,33,16,18);
+ out+=5.5*g(0,-10,10,23)+8*g(0,5,12,16)+11*g(0,11.5,12,8.5)+6.5*g(10,14,7,6);
+ const nostril=g(7.7,17.4-.29*(q-7),3.7,1.9);
+ out-=2.2*nostril+2.7*g(0,22,10,2.4);
+ shade-=.53*nostril+.11*g(0,20,13,3.7);
+ const sm=smileLine(z);
+ out+=6.3*g(0,37,29,18)-.45*g(0,29,2.3,5)+3.6*g(0,70,26,15)+3*g(31,51,24,20);
+ out+=2.5*gauss(z,27)*gauss(y-sm-12,5)-3.1*gauss(q-28,6)*gauss(y-sm,5);
+ shade-=.19*gauss(q-29,3.2)*gauss(y-sm,4)+.065*g(0,57,21,6);
+ return [out,shade]
+}
+function cheekX(y,z){
+ const [_,f,r,w]=profileAt(skullProfile,y),mid=-54*fade(43,94,y);
+ return mid+(f-mid)*Math.sqrt(Math.max(0,1-z*z/(w*w)))-portrait(z,y)[0]
+}
+function expression(){
+ const out=[];
+ function patch(n,m,fn,tint){
+   let part=mesh(n,m,(u,v)=>{let [z,y,d]=fn(u,v);return [cheekX(y,z)-d,y,z]},'expression',false);
+   part.paint=part.v.map((v,k)=>tint(Math.floor(k/(m+1))/n,(k%(m+1))/m,v));
+   out.push(part)
+ }
+ const charcoal=[22,38,53];
+ for(let side of [-1,1]){
+  const center=side*30.5,ey=-13+(side===1?-.7:.7),tall=side===1?1.05:.95;
+  function eye(u,v){
+    let a=2*u-1,span=Math.sqrt(Math.max(0,1-a*a)),x=a*16;
+    return [center+x,ey+span*(-12+v*22)*tall-side*a*1.1,1.2+span*(3.25+3.4*Math.sin(Math.PI*v))]
+  }
+  patch(50,22,eye,(u,v,p)=>{
+   let r=Math.hypot((p[2]-center)/16,(p[1]-ey)/12);
+   return blend([252,252,239],[156,186,202],.46*r*r+.22*(1-v))
+  });
+  const irisX=center-side*1.7+1.6,irisY=ey-.6;
+  function globe(z,y){
+   const a=cap((z-center)/16,-.999,.999),sv=Math.sqrt(1-a*a),v=cap(((y-ey+side*a*1.1)/sv/tall+12)/22,0,1);
+   return eye((a+1)*.5,v)[2]
+  }
+  function dot(x,y,dx,dy,height,tint){
+    patch(44,14,(u,v)=>{
+     const z=x+dx*cos(u*TAU)*v,b=y+dy*sin(u*TAU)*v;
+     return [z,b,globe(z,b)+height+.32*(1-v*v)]
+    },tint)
+  }
+  dot(irisX,irisY,8.65,8.9,.45,(u,v)=>{
+   let iris=blend([18,78,89],[67,220,192],.52+.45*sin(u*TAU));
+   return blend(iris,[12,29,41],fade(.72,.93,v))
+  });
+  dot(irisX,irisY-.6,5.75,6.45,1.25,()=>[9,22,34]);
+  dot(irisX-2.5,irisY-3.6,2.55,2.55,2,()=>[255,255,255]);
+  dot(irisX+3.3,irisY+2.3,1,1,2,()=>[194,250,242]);
+  patch(50,5,(u,v)=>{
+    const [z,y,d]=eye(u,0);
+    return [z,y-1.6*v*(.1+sin(Math.PI*u)),d+.82-.38*v]
+  },()=>charcoal);
+  patch(42,7,(u,v)=>{
+    const a=2*u-1,z=side*(31+18*a);
+    const y=(side>0?-36.5:-31.2)-(side>0?6.6:2.5)*(1-a*a)+1.4*a;
+    return [z,y+(v-.5)*Math.sqrt(1-a*a)*6.4,1.1+sin(v*Math.PI)*1.5]
+  },(u,v)=>blend([36,53,64],[19,31,43],v));
+  for(let [x,y,r] of [[37,5,1.45],[42,8,1.15],[46,3,1.3],[36,11,.8]]){
+    patch(14,2,(u,v)=>[side*x+v*r*cos(TAU*u),y+v*r*sin(TAU*u),.58],()=>[105,130,148])
+  }
+ }
+ patch(72,10,(u,v)=>{
+  const t=u*2-1,z=t*29;return [z,smileLine(z)+(1-t*t)*(v*14.5-1),.85+1.35*sin(Math.PI*v)]
+ },(u,v)=>blend([30,34,52],[72,46,62],v));
+ patch(64,5,(u,v)=>{
+  const t=u*2-1,z=t*25.8;return [z,smileLine(z)+.25+(1-t*t)*v*6.9,2.3+.64*sin(Math.PI*v)]
+ },(u,v)=>blend([245,249,241],[196,208,218],.33*(2*u-1)**2+.15*(1-v)));
+ patch(52,5,(u,v)=>{
+  const t=u*2-1,z=1+t*15;return [z,smileLine(z)+11.4-2.7*t*t+v*2.2*(1-t*t),2.7]
+ },()=>[186,103,103]);
+ return out
+}
+let mannequin;
+function mannequinBase(){
+ if(mannequin)return mannequin;
+ const skin=[];
+ let face=mesh(192,168,(u,v,i,j)=>{
+  let [y,f,r,w]=spline(skullProfile,v),a=u*TAU;
+  const c=cos(a),si=sin(a),z=w*si;
+  const mid=-54*fade(43,94,y);
+  let x=mid+(c>=0?f-mid:mid-r)*c;
+  let shade=1;
+  if(c>0){
+   let [offset,light]=portrait(z,y);
+   const frontal=fade(.06,.55,c)*fade(-106,-68,y)*(1-fade(79,92,y));
+   x-=offset*frontal;shade=1+(light-1)*frontal;
+  }
+  // Sweep the rear of the mandible up toward the base of the skull.
+  y-=fade(23,94,y)*fade(-64,23,x)*34;
+  shade*=1-.14*fade(43,82,y)*fade(-78,-4,x);
+  skin.push(shade);
+  return [x,y,z]
+ },'clay',true,[8,7]);
+ face.shade=skin;
+ const neckShade=[];
+ const neck=mesh(112,60,(u,v)=>{
+   const [y,f,r,w]=spline(neckProfile,v),c=cos(u*TAU),s=sin(u*TAU);
+   let z=w*s,x=(f+r)*.5-(r-f)*.5*c;
+   const scm=gauss(Math.abs(z)-39+(y-55)*.17,6.5)*fade(21,70,y)*(1-fade(114,144,y));
+   x-=c*(2.5*scm+2.8*gauss(z,10)*gauss(y-90,14));
+   neckShade.push(.84+.1*fade(71,134,y)-.12*gauss(y-50,17));
+   return [x,y,z]
+ },'clay',true,[8,6]);
+ neck.shade=neckShade;
+ return mannequin=[face,neck,...expression()]
+}
+function sculpt(h){
+ const sy=h.height/222,sz=h.width/152;
+ return mannequinBase().map(m=>{
+  let paint=new Array(m.v.length);
+  const v=m.v.map(([x,y,z],i)=>{
+    if(m.mat==='expression'){paint[i]=m.paint[i];return [x,y*sy,z*sz]}
+    let a=m.shade[i]*(.97-.1*gauss(y+112,15)*gauss(x,17)-.1*gauss(Math.abs(z)-75,15)*gauss(y,45)*gauss(x,42));
+    let blush=x< -48?gauss(Math.abs(z)-39,16)*gauss(y-9,11):0;
+    paint[i]=[(158+36*blush)*a,(181-14*blush)*a,(193-18*blush)*a];
+    return [x,y*sy,z*sz]
+  });
+  return {...m,v,paint}
+ })
+}
+
+// The skull tangent defines a shared seating plane at each ear. A positive
+// tilt tips the lower rim away from the head. All angles in the UI are degrees.
+function localFrame(s){
+ const h=s.head||bustDefaults(),x=h.ex,y=h.ey;
+ const z=sideHeight(h,x,y)-2.4;
+ const ax=(sideHeight(h,x+22,y)-sideHeight(h,x-22,y))/44;
+ const ay=(sideHeight(h,x,y+22)-sideHeight(h,x,y-22))/44;
+ const A=unit([-ax,-ay,1]),U=unit([1,0,ax]),V=unit(cross(A,U));
+ const angle=h.pivot*TAU/360,tilt=h.cant*TAU/360;
+ const c=cos(angle),b=sin(angle),e=cos(tilt),f=sin(tilt);
+ const ux=U.map((v,i)=>c*v+b*V[i]),uy=V.map((v,i)=>c*v-b*U[i]);
+ const vy=uy.map((v,i)=>e*v+f*A[i]),vz=A.map((v,i)=>e*v-f*uy[i]);
+ const origin=[x,y,z].map((v,i)=>v+U[i]*s.dx+V[i]*s.dy);
+ function place(a,d,k,sgn){
+  return [origin[0]+a*ux[0]+d*vy[0]+k*vz[0],
+          origin[1]+a*ux[1]+d*vy[1]+k*vz[1],
+          sgn*(origin[2]+a*ux[2]+d*vy[2]+k*vz[2])]
+ }
+ return {h,ux,vy,vz,origin,place}
+}
+function projectEar(s,which){
+ const a=s.ears[which],h=s.head||bustDefaults(),r=(a.angle-h.pivot)*TAU/360;
+ const c=cos(r),b=sin(r),k=h.cant*TAU/360,e=cos(k),f=sin(k);
+ const u=cos(h.pivot*TAU/360),v=sin(h.pivot*TAU/360);
+ const x0=s.dx*u+s.dy*v,y0=s.dy*u-s.dx*v;
+ return ([x,y,d])=>{
+   const X=x*a.w*c-y*a.h*b-x0,Y=y*a.h*c+x*a.w*b-y0,Z=d*a.d;
+   return [X,e*Y+f*Z,e*Z-f*Y]
+ }
+}
+// Optimize the worst rim clearance of both ears for the model on the left.
+// The comparison uses the very same pose on the right, with no silent refit.
+function centerHeadset(state,md){
+ const h=state.head;
+ h.arch=0;h.cant=0;
+ const set=[0,1].map(side=>{const project=projectEar({...state,dx:0,dy:0,head:{...h,pivot:0}},side);return earTemplate().filter((_,i)=>!(i%4)).map(r=>project(r[gridV]))}).flat();
+ let best=-Infinity,pose=[0,0,0];
+ function trial(dx,dy,tilt){
+  if(Math.abs(dx)>10||Math.abs(dy)>12||Math.abs(tilt)>18)return;
+  const a=tilt*TAU/360,c=cos(a),b=sin(a);
+  let cost=Infinity;
+  for(let i=0;i<set.length;i++){
+    const x=set[i][0]-dx,y=set[i][1]-dy;
+    cost=Math.min(cost,gap(c*x+b*y,c*y-b*x,md));
+    if(cost<best)return
+  }
+  cost-=.004*(dx*dx+dy*dy)+.002*tilt*tilt;
+  if(cost>best){best=cost;pose=[dx,dy,tilt]}
+ }
+ trial(0,0,0);
+ for(let step of [2,1,.5]){
+  let [x,y,t]=pose;
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)for(let a=-2;a<=2;a++)trial(x+i*step,y+j*step,t+Math.round(a*2*step));
+ }
+ [state.dx,state.dy,h.pivot]=pose
+}
+function fitRig(s,md){
+ const F=localFrame(s),{h,ux,vy,vz,origin,place}=F,elite=md.id==='elite',depth=s.depths[md.i];
+ const floating=studioStyles[md.id]?.sling||['atlas','nova7','hs80v2','h9ii'].includes(md.id);
+ const sourceHeight=elite?123:floating?135:140;
+ const rail=depth+(elite?51:md.i===0?79:82),upper=elite?-68:-82,lower=elite?-45:-49;
+ const crown=128*h.height/222+h.arch;
+ const targetRail=place(0,lower,depth+(elite?11:8),1)[2];
+ const stretch=cap(targetRail/rail,.72,1.66);
+ const seat=elite?34:72;
+ // One continuous map for each side, with rigid transforms below the rail
+ // and a smooth transition where the slider enters the headband.
+ function vertex(x,y,z,p){
+  const sg=z<0?-1:1;
+  const w=fade(upper,lower,y),side=sg*z-seat;
+  const fit=fade(0,1,(y+sourceHeight)/(lower+sourceHeight));
+  const bandX=x+h.ex*.45+s.dx*.3+armShiftX*fit,bandY=y*crown/sourceHeight+armShiftY*fit,bandZ=z*stretch+sg*armShiftZ*fit;
+  let xx=bandX,yy=bandY,zz=bandZ;
+  if(w>0){
+   const u=x,v=y,t=side+(elite?.099*v:0);
+   xx+=(origin[0]+u*ux[0]+v*vy[0]+t*vz[0]-xx)*w;
+   yy+=(origin[1]+u*ux[1]+v*vy[1]+t*vz[1]-yy)*w;
+   zz+=(sg*(origin[2]+u*ux[2]+v*vy[2]+t*vz[2])-zz)*w;
+  }
+  p[0]=xx;p[1]=yy;p[2]=zz;
+ }
+ // Match the transition to each rail on a neutral plane without moving the crown.
+ let armShiftX=0,armShiftY=0,armShiftZ=0;
+ const ref=[];
+ vertex(0,lower,rail,ref);
+ armShiftX=ref[0]-h.ex*.45-s.dx*.3;
+ armShiftY=cap(ref[1]-lower*crown/sourceHeight,-.48*(lower+sourceHeight),32);
+ armShiftZ=ref[2]-rail*stretch;
+ let contacts=[],temple=Infinity;
+ for(let j=0;j<96;j++){
+  const t=TAU*j/96,[u,v]=shellPoint(md,27.5,42.5,0,t);
+  const a=place(u,v,0,1),delta=a[2]-sideHeight(h,a[0],a[1]);
+  if(u<0&&v<0)temple=Math.min(temple,delta);
+  contacts.push([a[0],a[1],delta])
+ }
+ return {...F,vertex,temple,contacts,crown,depth,forceZ:place(0,0,depth+23,1)[2]}
+}
+function posedShell(md,s,rig){
+ const pieces=assembly(rig.depth,md);
+ for(const m of pieces)for(const p of m.v)rig.vertex(p[0],p[1],p[2],p);
+ return pieces
+}
+// Render a depth-tested head and two joined ears, then the headset in a separate
+// depth pass. Only the near ear gets a localized cutaway through the housing.
+function portraitCamera(cam,w,h,ss,pose,arrows,eye){
+ const camera0=camera('all',cam,w,h,ss,0),rotate=camera0.rotate;
+ const sw=arrows?389:335,sh=pose.height*1.24+58;
+ const room=h-(arrows?49:5)*ss;
+ const sc=Math.min(w/sw,Math.max(h*.58,room)/sh)*cam.zoom;
+ const X=w*.5,Y=(arrows?Math.max(h*.63,room):h)*.50;
+ const origin=[-8,0,0];
+ function project(p){const [x,y,z]=rotate(p[0]-origin[0],p[1],p[2]);return [X+sc*x,Y+sc*y,z*sc]}
+ return {w,h,ss,rotate,project,X,Y,origin,sc}
+}
+function manikinScene(state,md,sim){
+ const rig=fitRig(state,md),{h,place}=rig;
+ const head=sculpt(h);
+ // Tint only skin actually near the simulated pad or suspension band.
+ for(let i=0;i<head[0].v.length;i++){
+  const [x,y,z]=head[0].v[i];
+  const dx=x-rig.origin[0],dy=y-rig.origin[1],dz=Math.abs(z)-rig.origin[2];
+  let contact=Infinity;
+  if(Math.abs(z)>40&&Math.abs(dx)<63&&Math.abs(dy)<67){
+   const u=dx*rig.ux[0]+dy*rig.ux[1]+dz*rig.ux[2],v=dx*rig.vy[0]+dy*rig.vy[1]+dz*rig.vy[2];
+   const r=(u/(md.rx+8))**2+(v/(md.ry+8))**2;
+   if(r>.57&&r<1.6)contact=-(dx*rig.vz[0]+dy*rig.vz[1]+dz*rig.vz[2])+Math.pow(r-1,2)*16;
+  }
+  if(Math.abs(x-h.ex*.45-state.dx*.3)<14&&Math.abs(z)<51&&y< -74){
+   contact=Math.min(contact,rig.crown+y-z*z/(2*(h.width*.7)))
+  }
+  if(contact<2.8)head[0].paint[i]=blend(head[0].paint[i],heat(contact),.72*(1-fade(.4,2.8,contact)))
+ }
+ const ears=sim.map((r,i)=>{
+  const sg=i?-1:1;
+  let m=surface(r,([x,y,z])=>place(x,y,z,sg));m.right=!!i;
+  const wall=mesh(gridU,6,(u,v,k)=>{
+    const p=m.v[k*m.l+gridV];
+    const x=p[0]+(rig.origin[0]-p[0])*.13*v,y=p[1]+(rig.origin[1]-p[1])*.08*v;
+    return [x,y,p[2]*(1-v)+v*sg*(sideHeight(h,x,y)-6)]
+  },'clay',true,[0,0]);
+  wall.paint=wall.v.map((_,j)=>blend(heat(r.rows[Math.floor(j/7)][gridV].d).map(x=>x*.72),[95,112,128],(j%7)/6));
+  head.push(wall);return m
+ });
+ return {rig,head,ears,shell:posedShell(md,state,rig)}
+}
+function compositeBust(scene,camera3,opts){
+ const {w,h}=camera3;
+ if(opts.busy&&!scene.draft){
+  function half(m){
+   if(m.n<64||m.l<24||m.n%2!==0||(m.l-1)%2!==0||!m.wrap)return m;
+   const v=[],paint=[],data=[],indices=[];
+   for(let i=0;i<m.n;i+=2)for(let j=0;j<m.l;j+=2){
+    let idx=i*m.l+j;v.push(m.v[idx]);if(m.paint)paint.push(m.paint[idx]);if(m.data)data.push(m.data[idx]);indices.push(idx)
+   }
+   return {...m,n:m.n/2,m:m.m/2,l:m.m/2+1,v,indices,paint:m.paint?paint:null,data:m.data?data:null}
+  }
+  scene.draft={head:scene.head.map(half),ears:scene.ears.map(half)}
+ }
+ const person=opts.busy?scene.draft:scene;
+ const skin=draw3d(w,h,camera3,opts.head>0?person.head:[],person.ears,{full:true});
+ const gear=draw3d(w,h,camera3,scene.shell,[],{full:true,wire:opts.wire});
+ const bg=skin.px,fg=gear.px,body=opts.head/100,model=opts.gear/100;
+ for(let j=0,k=0;j<w*h;j++,k+=4){
+  const hasEar=skin.hits[j]>=0;
+  let a=fg[k+3]*model/255,b=bg[k+3]*(hasEar?1:body)/255;
+  if(a<.001){bg[k+3]=255*b;continue}
+  const front=gear.Z[j]>=skin.Z[j];
+  if(front&&hasEar&&opts.window)a*=.12;
+  if(front)b*=1-a;else a*=1-b;
+  const d=a+b;
+  if(!hasEar&&front&&b>0&&gear.Z[j]-skin.Z[j]<camera3.sc*8)b*=.86;
+  if(front&&a>.96)skin.hits[j]=-1;
+  const u=b/d,v=a/d;
+  bg[k]=bg[k]*u+fg[k]*v;bg[k+1]=bg[k+1]*u+fg[k+1]*v;bg[k+2]=bg[k+2]*u+fg[k+2]*v;bg[k+3]=255*d
+ }
+ return {px:bg,hits:skin.hits}
+}
+
+const materials={
+ ink:[[39,42,49],22,[142,173,196]],liner:[[29,34,41],1,[76,96,108]],textile:[[42,48,57],5,[98,123,136]],cream:[[225,202,162],22,[255,224,193]],wood:[[103,62,40],22,[200,161,122]],pearl:[[217,219,224],24,[248,250,255]],rubber:[[23,28,33],4,[113,128,149]],grillCopper:[[209,93,30],6,[226,137,68]],meshBlack:[[53,60,68],14,[122,141,158]],
+ clay:clayMat,expression:[[220,225,230],0,[196,226,240]],
+ gold:[[205,169,96],74,[255,224,153]],sage:[[157,169,166],26,[211,238,235]],sageFabric:[[175,188,181],8,[208,235,222]],sageRim:[[115,127,126],34,[205,239,239]],sageLining:[[61,72,74],6,[153,178,180]],edgedark:[[44,49,47],20,[187,201,193]],
+ orange:[[219,105,24],26,[254,180,98]],ice:[[151,172,198],30,[218,237,251]],rose:[[200,91,157],27,[245,164,203]],blue:[[23,141,174],22,[87,217,243]],
+ // Diffuse RGB, specular, illuminated mesh
+ indigo:[[68,140,231],34,[119,197,255]],citron:[[211,239,68],24,[238,255,162]],
+ aqua:[[86,222,225],28,[149,247,252]],coral:[[255,120,87],30,[255,175,154]],
+ titanium:[[169,186,197],58,[226,237,251]],graphite:[[49,55,66],33,[136,158,179]],
+ pad:[[44,62,81],9,[140,177,200]],rim:[[27,41,54],18,[118,165,184]],
+ shell:[[37,51,67],24,[131,171,192]],metal:[[114,142,163],38,[195,220,233]],
+ bronze:[[199,145,82],23,[238,180,118]],edge:[[74,102,128],37,[156,207,218]],
+ fabric:[[13,23,37],2,[51,87,107]]
+};
+const defaults={head:{ya:.74,pi:-.04,zoom:1},fit:{ya:.34,pi:.12,zoom:1},all:{ya:1.04,pi:.1,zoom:1},cut:{ya:0,pi:0,zoom:1}};
+function camera(mode,cam,w,h,ss,side){
+ const all=mode==='all',a=cam.ya,b=cam.pi,C=cos(a),S=sin(a),c=cos(b),s=sin(b);
+ let sc=Math.min(w/(all?377:120),h/(all?304:121))*cam.zoom;
+ const mirror=side===1&&!all?-1:1;
+ const X=w*(all?.51:.5),Y=h*(all?.456:.50);
+ let origin=all?[-20,-33,0]:[0,0,10];
+ function rotate(x,y,z){let k=C*z-S*x*mirror;return [(C*x*mirror+S*z),c*y+s*k,c*k-s*y]}
+ function project(p){let [x,y,z]=rotate(p[0]-origin[0],p[1]-origin[1],p[2]-origin[2]);return [X+sc*x,Y+sc*y,z*sc]}
+ return {sc,rotate,project,w,h,ss,X,Y}
+}
+// Tiny orthographic software renderer, with a depth buffer and hidden-line removal.
+function draw3d(w,h,cam,objects,earObjects,options={}){
+ const N=w*h, px=new Uint8ClampedArray(N*4),Z=new Float32Array(N).fill(-1e8),hits=new Int32Array(N).fill(-1);
+ const ss=cam.ss,wire=options.wire,full=options.full;
+ let edges=[];
+ function render(m,ear){
+  let {n,l,v,mat,wrap,lines}=m,P=new Array(v.length),style=materials[mat],hz=cam.sc;
+  for(let k=0;k<v.length;k++)P[k]=cam.project(v[k]);
+  let cached;
+  for(let i=0;i<=(wrap?n-1:n);i++){
+   const k=i*l,prev=(i>0?i-1:wrap?n-1:0)*l,next=(i<n-1||!wrap&&i<n?i+1:wrap?0:n)*l;
+   for(let j=0;j<l;j++){
+    let idx=k+j,p=P[idx],j0=ear?Math.max(1,j):j===l-1&&wrap&&Math.abs(P[next+j][0]-P[prev+j][0])+Math.abs(P[next+j][1]-P[prev+j][1])<.0001?j-1:j;
+    let a=P[next+j0],b=P[prev+j0],d=P[k+Math.min(l-1,j+1)],e=P[k+Math.max(0,j-1)];
+    let ux=a[0]-b[0],uy=a[1]-b[1],uz=a[2]-b[2],vx=d[0]-e[0],vy=d[1]-e[1],vz=d[2]-e[2];
+    let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+    let f=(z<0?-1:1)/(Math.sqrt(x*x+y*y+z*z)||1);x*=f;y*=f;z*=f;
+    let nd=Math.max(0,-.43*x-.56*y+.704*z),sp=Math.pow(Math.max(0,-.23*x-.3*y+.925*z),28);
+    let col,glow,br;
+    if(ear){
+     const data=m.data[idx];col=heat(data.d);
+     br=(.62+.51*nd-.13*y+.04*x)*data.ao;
+     glow=sp*20+14*Math.pow(1-z,3);
+     if(!j&&cached){p.push(...cached);continue}
+    }else{
+     col=m.paint?m.paint[idx]:style[0];br=mat==='expression'?.93+.1*nd:m.paint?.64+.47*nd:.49+.64*nd-.07*y;
+     if(mat==='pad'&&!full)br*=.97-.31*fade(13,22,v[idx][2]);
+     glow=style[1]*sp+Math.pow(1-z,4)*10;
+    }
+    let r=col[0]*br+glow,g=col[1]*br+glow,bl=col[2]*br+glow;
+    p.push(r,g,bl); if(ear&&j===0)cached=[r,g,bl];
+   }
+  }
+  function triangle(i,j,k){
+   let a=P[i],b=P[j],c=P[k];
+   let x=a[0],y=a[1],ax=b[0]-x,ay=b[1]-y,bx=c[0]-x,by=c[1]-y,div=ax*by-ay*bx;
+   if(Math.abs(div)<1e-7)return;
+   let x0=Math.max(0,Math.ceil(Math.min(x,b[0],c[0]))),x1=Math.min(w-1,Math.floor(Math.max(x,b[0],c[0]))),y0=Math.max(0,Math.ceil(Math.min(y,b[1],c[1]))),y1=Math.min(h-1,Math.floor(Math.max(y,b[1],c[1])));
+   if(x1<x0||y1<y0)return;
+   let du=by/div,dv=-ay/div;
+   for(let row=y0;row<=y1;row++){
+    let u=(x0-x)*du-(row-y)*bx/div,vv=(x0-x)*dv+(row-y)*ax/div;
+    for(let id=row*w+x0,end=row*w+x1;id<=end;id++,u+=du,vv+=dv){
+     let t=1-u-vv;if(t< -1e-6||u< -1e-6||vv< -1e-6)continue;
+     let z=a[2]*t+b[2]*u+c[2]*vv;
+     if(z<Z[id])continue;Z[id]=z;
+     let o=id*4;
+     px[o]=a[3]*t+b[3]*u+c[3]*vv;px[o+1]=a[4]*t+b[4]*u+c[4]*vv;px[o+2]=a[5]*t+b[5]*u+c[5]*vv;
+     px[o+3]=255;
+     if(ear){let vertex=t>u&&t>vv?i:u>vv?j:k;hits[id]=(m.indices?m.indices[vertex]:vertex)+(m.right?100000:0)}else hits[id]=-1;
+    }
+   }
+  }
+  for(let i=0;i<n;i++){
+   let k=i*l,r=(wrap?(i+1)%n:i+1)*l;
+   for(let j=0;j<l-1;j++){
+    triangle(k+j,r+j,k+j+1);triangle(r+j,r+j+1,k+j+1)
+   }
+  }
+  if(!wire&&!ear)return;
+  if(ear&&!options.earGrid)return;
+  let [step1,step2]=ear?[6,6]:lines,base=ear?[232,255,255]:style[2];
+  const op=ear?.18:mat==='fabric'?.44:full?.54:mat==='pad'?.50:.41;
+  let width=ss*(full?.44:ear?.41:.55);
+  edges.push(()=>{for(let i=0;i<n+(wrap?0:1);i++){
+   let k=i*l,r=(wrap?(i+1)%n:i+1)*l;
+   for(let j=0;j<l;j++){
+    if(step1&&i%step1===0&&j+1<l)line(P[k+j],P[k+j+1],base,op,width);
+    if(step2&&(j%step2===0||j===l-1)&&i<n)line(P[k+j],P[r+j],base,op*(j===0?1.5:1),j===0?width*1.35:width)
+   }
+  }})
+ }
+ function line(a,b,C,opacity,r){
+  let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],ls=dx*dx+dy*dy;
+  if(ls<.01)return;
+  let pad=r+.65;
+  let minx=Math.max(0,Math.ceil(Math.min(a[0],b[0])-pad)),maxx=Math.min(w-1,Math.floor(Math.max(a[0],b[0])+pad)),miny=Math.max(0,Math.ceil(Math.min(a[1],b[1])-pad)),maxy=Math.min(h-1,Math.floor(Math.max(a[1],b[1])+pad));
+  for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
+   let sx=x-a[0],sy=y-a[1],f=cap((sx*dx+sy*dy)/ls,0,1),dist=Math.sqrt((sx-f*dx)**2+(sy-f*dy)**2);
+   if(dist>pad)continue;
+   let id=y*w+x;if(Z[id]>a[2]+f*dz+1.25*ss)continue;
+   let t=opacity*Math.min(1,pad-dist),o=id*4;
+   if(!px[o+3]){px[o]=C[0];px[o+1]=C[1];px[o+2]=C[2];px[o+3]=255*t}
+   else{px[o]+=(C[0]-px[o])*t;px[o+1]+=(C[1]-px[o+1])*t;px[o+2]+=(C[2]-px[o+2])*t;}
+  }
+ }
+ for(let m of objects)render(m,false);
+ for(let e of edges)e();edges=[];
+ if(!full)Z.fill(-1e8); // Radiographic overlay. The simulated ear always remains visible.
+ for(let m of earObjects)render(m,true);
+ for(let e of edges)e();
+ return {px,hits,Z}
+}
+function models(s,sim,all,part='whole'){
+ const {depth,md}=sim[s.side];
+ if(all&&md.id==='elite')return {objs:eliteAssembly(md,part,s.side,depth),ears:[]};
+ let objs=all?assembly(depth,md):closeup(depth,md);
+ if(all&&part!=='whole'){
+  const sign=s.side?-1:1,face=part==='inside'?-1:1;
+  objs=objs.filter(mesh=>{
+   const mid=mesh.v[Math.floor(mesh.v.length/2)];
+   return mid[2]*sign>10&&mid[1]>-70
+  });
+  for(let mesh of objs)mesh.v=mesh.v.map(([x,y,z])=>[x*sign*face,y,(z*sign-72-depth/2)*face]);
+  return {objs,ears:[]}
+ }
+ const ears=all?[]:[surface(sim[s.side])];
+ return {objs,ears}
+}
+function displayCamera(mode,cam,w,h,ss,side,part,reserve=false){
+ if(mode!=='all')return camera(mode,cam,w,h,ss,side);
+ if(part==='whole'){
+  const c=camera('all',cam,w,h,ss,side);
+  const height=Math.max(h*.58,h-(reserve?50*ss:0));
+  const sc=Math.min(w/377,height/272)*cam.zoom,X=c.X,Y=height*.488;
+  const project=([x,y,z])=>{let [u,v,d]=c.rotate(x+20,y+33,z);return [X+u*sc,Y+v*sc,d*sc]};
+  return {...c,sc,X,Y,project}
+ }
+ let sc=Math.min(w/118,h/126)*cam.zoom;
+ const {rotate}=camera('all',cam,w,h,ss,side);
+ const X=w/2,Y=h/2;
+ function project(p){const [x,y,z]=rotate(...p);return [X+sc*x,Y+sc*y,z*sc]}
+ return {sc,rotate,project,w,h,ss,X,Y}
+}
+const fmt=(x,n=1)=>{let a=Math.abs(x).toFixed(n);return ((x<0&&Number(a)>0?'−':'')+a).replace('.',',')};
+const paint=d=>d<=0?'#ff8b76':d<=2?'#ffcf78':'#70e1d2';
+function cutGeometry(res){
+ // Intersection with the X = 0 plane through the centre of the cup.
+ const list=[];
+ function intersect(a,b){
+  if((a.p[0]<0)===(b.p[0]<0))return;
+  let t=-a.p[0]/(b.p[0]-a.p[0]),p=blend(a.p,b.p,t);
+  list.push({y:p[1],z:p[2],d:Math.min(gap(0,p[1],res.md),a.driver+(b.driver-a.driver)*t)});
+ }
+ for(let i=0;i<gridU;i++)for(let j=0;j<=gridV;j++){
+   let a=res.rows[i][j];intersect(a,res.rows[(i+1)%gridU][j]);
+   if(j<gridV)intersect(a,res.rows[i][j+1]);
+ }
+ list.sort((a,b)=>a.y-b.y);
+ const peak=list.length?list.reduce((a,b)=>a.z>=b.z?a:b):null;
+ return {list,peak}
+}
+const svgText=(x,y,t,c='#d4e2ed',size=13,align='middle',bold=500)=>'<text text-anchor="'+align+'" x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" font-weight="'+bold+'">'+t+'</text>';
+function cutDrawing(w,h,s,sim,zoom,grid,slot=0){
+ const R=sim.md.ry,[y0,y1]=[-R,R],[y2,y3]=sim.md.id==='elite'?[-R-22.08,R+22.08]:[-R-18.1,R+18.1];
+ const {list,peak}=cutGeometry(sim);
+ const half=Math.max(55,y3+1,-y2+1);
+ let sc=Math.min(w/104,Math.max(1,h-58)/(2*half))*zoom,cx=w/2-(sim.depth*.34)*sc,cy=h/2-3;
+ const X=z=>cx+z*sc,Y=y=>cy+y*sc;
+ const path=ps=>ps.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join('');
+ let p='<defs><linearGradient id="foam"><stop stop-color="#37536c"/><stop offset="1" stop-color="#202f40"/></linearGradient><pattern id="diag" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0V7" stroke="#7193ac" stroke-width="1.5" opacity=".55"/></pattern></defs>';
+ let xD=X(sim.depth);
+ p+='<path d="M'+X(-12)+' '+Y(-half)+'H'+cx+'V'+Y(half)+'H'+X(-12)+'" fill="#466483" opacity=".12"/>';
+ p+='<path d="M'+cx+' '+Y(1-half)+'V'+Y(half-1)+'" stroke="#7694ab" stroke-width="2"/>';
+ p+='<path d="M'+xD+' '+Y(-R-9)+'L'+X(sim.depth+3)+' '+Y(-R-8)+'Q'+X(sim.depth+20)+' '+cy+' '+X(sim.depth+3)+' '+Y(R+8)+'L'+xD+' '+Y(R+9)+'Z" stroke="#637f95" fill="#1e303f"/>';
+ for(let a=8-R;a<=R-7;a+=4)p+='<path stroke="#527087" d="M'+X(sim.depth+1)+' '+Y(a)+'h'+(sc*(8-a*a*.006))+'"/>';
+ for(let sign of [-1,1]){
+  let curve=path(Array.from({length:110},(_,i)=>{let q=spline(padProfile,i/109);return [X(q[2]*sim.depth/23),Y(sign===-1?y0+(q[1]-35)*(y2-y0)/18.1:y1+(q[1]-35)*(y3-y1)/18.1)]}))+'Z';
+  p+='<path d="'+curve+'" fill="url(#foam)" stroke="#94aec1" stroke-width="1.3"/>';
+  if(grid)p+='<path d="'+curve+'" fill="url(#diag)"/>';
+ }
+ p+='<path d="M'+xD+' '+Y(y0)+'V'+Y(y1)+'" stroke="#acc8db" stroke-width="2.5"/>';
+ if(peak){
+ let v=list.map(pt=>[X(pt.z),Y(pt.y)]),last=v[v.length-1];
+ let outline=path(v)+' L'+X(0)+' '+last[1]+'L'+X(0)+' '+v[0][1]+'Z';
+ p+='<path d="'+outline+'" fill="#284e66" stroke="#458199" stroke-width="1.5"/>';
+ for(let i=1;i<v.length;i++){
+   let a=v[i-1],b=v[i];
+   p+='<path d="M'+a.join(' ')+'L'+b.join(' ')+'" stroke="'+rgb(heat(list[i].d))+'" stroke-width="4" stroke-linecap="round"/>';
+ }
+ let point=X(peak.z),level=Y(peak.y),d=sim.depth-peak.z,ink=paint(d),size=w<530?11:13;
+ let txtX=cap(Math.max(xD,point)+14*sc+27,55,w-47);
+ let txtY=cap(level-28,42,h-44);
+ p+='<path d="M'+point+' '+level+'H'+xD+'M'+point+' '+(level-6)+'v12M'+xD+' '+(level-6)+'v12" fill="none" stroke="'+ink+'" stroke-width="2"/>';
+ p+='<path d="M'+((point+xD)/2)+' '+level+'L'+(txtX-9)+' '+(txtY+9)+'" stroke="'+ink+'" stroke-dasharray="3 3"/>';
+ p+=svgText(txtX,txtY-4,fmt(d)+' mm',ink,size+3,'middle',650)+svgText(txtX,txtY+12,'im Schnitt','#c1d3df',size-1);
+ }else{
+  p+=svgText(w*.5,cy-7,'Kein Ohr im Mittelschnitt','#ffcf78',12,'middle',650);
+  p+=svgText(w*.5,cy+11,'Den Sitz horizontal anpassen.','#d7e3ed',11)
+ }
+ const size=w<530?11:13;
+ p+=svgText(cx-12,cy-24,'Kopf','#a6bace',size,'end')+svgText(X(sim.depth*.51),Y(-R-8),'Polster','#e2f1ff',size);
+ p+=svgText(Math.min(w-50,xD+12*sc),Y(R-6),'Treiber','#b3c9df',size,'start');
+ let y=Math.min(h-24,Y(half));
+ p+='<path d="M'+cx+' '+y+'H'+xD+'M'+cx+' '+(y-5)+'v10M'+xD+' '+(y-5)+'v10" stroke="#7895aa"/>';
+ p+=svgText((cx+xD)/2,y+17,fmt(sim.depth)+' mm','#becfde',size);
+ p+=svgText(w*.5,Math.min(14,h*.04),'Mittelschnitt · senkrecht','#93adbf',size);
+ return p.replaceAll('foam','foam'+slot).replaceAll('diag','diag'+slot)
+}
+
+// The two arrows are projections of equal and opposite clamp directions.
+// Use the measured headband force once, with one common graphical scale.
+function forceDrawing(cam,md,depth,w,h,rig=null){
+ const F=md.force,active=F!==null,size=w<380?11:13,center=w/2;
+ const text=active?fmt(F,2)+' N':'Keine Angabe';
+ const C=active?'#ffbf83':'#a3b2c1';
+ const height=cam.ss,len=active?F*6.6:0;
+ let str='';
+ if(active&&F>0)for(let side of [-1,1]){
+  const anchor=(md.id==='elite'?34:72)+depth+(md.id==='elite'?23:29);
+  const [x,y]=cam.project(rig?rig.place(0,0,depth+24,side):[0,0,anchor*side]).map(k=>k/height);
+  const [a,b]=cam.project(rig?rig.place(0,0,depth+24+len,side):[0,0,(anchor+len)*side]).map(k=>k/height);
+  let u=x-a,v=y-b,L=hypot(u,v);
+  if(L<6){
+   str+='<circle cx="'+x+'" cy="'+y+'" r="7" stroke="'+C+'" stroke-width="2" fill="#192434"/>';
+   str+=svgText(x,y+4,cam.rotate(0,0,side)[2]>0?'×':'•',C,13);
+   continue;
+  }
+  u/=L;v/=L;
+  let m=Math.min(L*.39,11),ex=x-u*m,ey=y-v*m;
+  str+='<g stroke-linecap="round" stroke-linejoin="round"><path d="M'+a+' '+b+'L'+ex+' '+ey+'" stroke="#0c121c" stroke-width="6"/><path d="M'+a+' '+b+'L'+ex+' '+ey+'" stroke="'+C+'" stroke-width="3.3"/>';
+  str+='<path d="M'+x+' '+y+'L'+(ex+v*m*.48)+' '+(ey-u*m*.48)+'L'+(ex-v*m*.48)+' '+(ey+u*m*.48)+'Z" stroke="'+C+'" fill="'+C+'"/></g>';
+ }
+ let y=h-33,box=Math.min(w-8,238),x=center-box/2;
+ str+='<rect x="'+x+'" y="'+(y-12)+'" width="'+box+'" height="42" rx="8" fill="#101c29" stroke="#384759"/>';
+ str+=svgText(x+10,y+5,'Anpresskraft','#c7d7e5',size,'start')+svgText(x+box-10,y+5,text,C,size,'end',600);
+ let L=box-61,lo=x+23;
+ str+=svgText(x+11,y+21,'0','#95a7ba',10)+svgText(x+box-19,y+21,'10 N','#95a7ba',10);
+ str+='<path d="M'+lo+' '+(y+17)+'h'+L+'" stroke="#415162" stroke-width="4" stroke-linecap="round"/>';
+ if(active)str+='<path d="M'+lo+' '+(y+17)+'h'+(L*F/10)+'" stroke="'+C+'" stroke-width="4" stroke-linecap="round"/>';
+ return str
+}
+function callouts(cam,sim,w,h){
+ let small=w<590,offset=cam.ss,chars=w<345?10:small?11:13;
+ const pos=d=>cam.project(d.p).map(v=>v/offset);
+ const [lx,ly]=pos(sim.lobe),[mx,my]=pos(sim.min);
+ function mark(d,label,right){
+  let [x,y]=pos(d);if(x<1||x>w||y<0||y>h)return '';
+  let sign=right?1:-1,col=rgb(heat(d.d)),box=w<345?87:small?104:137,H=small?49:62;
+  let gapTo=cap(w*.242,75,295),tip=right?cap(x+gapTo,w*.52,w-box-9):cap(x-gapTo,box+9,w*.48);
+  let ty=cap(y+(label==='Ohrläppchen'?24:-26),H*.52+5,h-H*.52-5);
+
+  let origin=right?tip:tip-box,strokeDist=cap(Math.abs(y-ty),8,Math.abs(x-tip)*.74);
+  let l='<path d="M'+x+' '+y+' L'+(x+sign*strokeDist)+' '+ty+' H'+tip+'" stroke="#b8d5e0" opacity=".74" stroke-width="1" fill="none"/>';
+  l+='<circle cx="'+x+'" cy="'+y+'" r="7" stroke="white" fill="#0b121d88"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="'+col+'"/>';
+  l+='<rect x="'+origin+'" y="'+(ty-H/2)+'" width="'+box+'" height="'+H+'" fill="#101c29" fill-opacity=".96" rx="9" stroke="#3b5062"/>';
+  l+=svgText(origin+box/2,ty-(small?6:8),label,'#c6d4df',chars);
+  l+=svgText(origin+box/2,ty+(small?13:16),fmt(d.d)+' mm',col,small?15:19,'middle',600);
+  return l
+ }
+ let l='';
+ if(hypot(lx-mx,ly-my)>74&&sim.min.v<.297)l+=mark(sim.min,'Engste Stelle',mx>w*.5);
+ l+=mark(sim.lobe,'Ohrläppchen',true);
+ return l
+}
+function axisImage(cam){
+ let axes=[[1,0,0,'X','#fe998c'],[0,1,0,'Y','#8ed8ac'],[0,0,1,'Z','#8eb8ff']].map(([u,v,k,t,c])=>[...cam.rotate(u,v,k),t,c]).sort((a,b)=>a[2]-b[2]);
+ let p='';
+ for(let [x,y,z,t,c] of axes){
+  let X=42+31*x,Y=42+31*y;
+  p+='<path d="M'+(42-23*x)+' '+(42-23*y)+'L42 42" stroke="#526778"/><path d="M42 42L'+X+' '+Y+'" stroke="'+c+'" stroke-width="1.5"/><circle cx="'+X+'" cy="'+Y+'" r="9" fill="#121e2c" stroke="'+c+'"/>'+svgText(X,Y+3.4,t,c,10,'middle',650)
+ }return p
+}
+
+</script>
+<script src="vorschau.js"></script>
+<script id="bedienung">
+'use strict';
+const $=id=>document.getElementById(id);
+
+const previews=catalog.map((_,i)=>window.ohrVorschau(catalog[i].id));
+const controls=Array.from(document.querySelectorAll('input[type=range]')),tabs=Array.from(document.querySelectorAll('[data-view][role=tab]')),sides=Array.from(document.querySelectorAll('[data-side]'));
+const panes=['','B'].map((suffix,n)=>({
+ suffix,n,viewport:$(n?'viewportB':'viewport'),canvas:$('model'+suffix),labels:$('labels'+suffix),tip:$('tip'+suffix),ctx:$('model'+suffix).getContext('2d',{alpha:true}),bundle:null,last:null
+}));
+let {ids,chosen,dual}=selectionFrom(location.hash);
+let s=factory(),mode='fit',cam={...defaults.fit},wire=true,forces=true,frame=0,settle=0,busy=false;
+const perEar=k=>['h','w','d','angle'].includes(k);
+let appearance={headOpacity:100,setOpacity:87,window:true};
+const headControls=new Set(Object.keys(bustDefaults()));
+const owner=k=>perEar(k)?s.ears[s.side]:headControls.has(k)?s.head:k.endsWith('Opacity')?appearance:s;
+let focusedBlock='sitz';
+const tagClass=m=>m.adjusted?'Eigene Eingabe':m.measured?'Handmessung':'Beispielmaß';
+function updateOpenings(){
+ for(const {n,suffix} of panes){
+  const md=catalog[chosen[n]];
+  $('modelBox'+suffix).hidden=n===1&&!dual;
+  $('modelNote'+suffix).textContent=(dual?(n?'B · ':'A · '):'')+md.name;
+  $('dataNote'+suffix).textContent=tagClass(md);
+  for(const [k,v] of [['height',md.height],['width',md.width],['force',md.force]]){
+   const el=$('m'+k+suffix);if(document.activeElement!==el)el.value=v??'';
+  }
+  $('dataReset'+suffix).hidden=!(md.adjusted||md.force!==null);
+  $('dataReset'+suffix).title='Eingaben für '+md.name+' zurücksetzen'
+ }
+}
+function bindOpenings(){
+ panes.forEach(({n,suffix})=>{
+  for(const k of ['height','width','force']){
+   const el=$('m'+k+suffix);
+   el.onchange=()=>{
+    const md=catalog[chosen[n]];
+    const v=el.valueAsNumber;
+    if(k==='force'&&el.value===''){md.force=null}
+    else if(!Number.isFinite(v)||!el.checkValidity()){el.value=md[k]??'';return}
+    else if(k==='force'){md.force=v;forces=true}
+    else{
+     resizePad(md,k==='height'?v:md.height,k==='width'?v:md.width);
+     md.adjusted=true
+    }
+    $('report').hidden=true;updateHeaders();update();
+   };
+   el.onkeydown=e=>{if(e.key==='Enter')el.blur()}
+  }
+  $('dataReset'+suffix).onclick=()=>{
+   const md=catalog[chosen[n]];resizePad(md,...(md.measured||demoOpening));md.adjusted=false;md.force=null;
+   $('report').hidden=true;updateHeaders();update()
+  }
+ })
+}
+bindOpenings();
+
+function adjustPanel(which){
+ focusedBlock=which;
+ for(const block of ['kopf','sitz','ohr']){
+  $(block+'Block').hidden=which!==block;
+  $('p-'+block).setAttribute('aria-pressed',String(which===block))
+ }
+}
+for(const block of ['kopf','sitz','ohr']){
+ $('p-'+block).onclick=()=>{if(block==='kopf'&&mode!=='head')show('head');adjustPanel(block)}
+}
+function doFit(){
+ centerHeadset(s,catalog[chosen[0]]);
+ $('report').textContent=catalog[chosen[0]].name+' an beiden Ohren zentriert.'+(dual?' Dieselbe Position gilt für B.':'');
+ $('report').hidden=false;
+ update()
+}
+$('doCenter').onclick=doFit;
+$('windowEar').onclick=()=>{
+ appearance.window=!appearance.window;
+ $('windowEar').setAttribute('aria-pressed',String(appearance.window));request()
+};
+function updateReport(){
+ const display=mode==='head';
+ const rows=visible().map((i,n)=>{
+  const sim=panes[n].sim[s.side],d=sim.min.d;
+  const label=dual?'<b class="letter">'+(n?'B':'A')+'</b>':'';
+  const base='<div class="scoreLine" aria-label="'+fullName(i)+'"><span class="status" style="--color:'+paint(d)+'">'+label+statusWord(d)+'</span><span style="color:'+paint(sim.pad)+'">'+fmt(sim.pad)+'</span><span style="color:'+paint(sim.driver)+'">'+fmt(sim.driver)+'</span></div>';
+  if(!display)return base;
+  const area=fitRig(s,catalog[i]);
+  const zone=(title,value)=>'<span>'+title+'<b style="color:'+paint(value)+'">'+fmt(value)+' mm</b></span>';
+  return base+'<div class="zoneLine">'+zone('Schläfe',area.temple)+zone('Ohrläppchen',sim.lobe.d)+zone('Bügel',s.head.arch)+'</div>'
+ }).join('');
+ $('results').innerHTML='<div class="scoreHead"><span>Abstand in mm</span><span>Polster</span><span>Treiber</span></div>'+rows;
+ $('results').classList.toggle('dualScore',dual)
+}
+function sliderString(k,v){
+ if(k.endsWith('Opacity'))return v+' %';
+ if(['pivot','cant','angle'].includes(k))return fmt(v,0)+'°';
+ const dir={dx:['vor','zurück'],dy:['höher','tiefer'],ex:['vor','zurück'],ey:['höher','tiefer'],arch:['tiefer','höher']};
+ return fmt(Math.abs(v),v%1?1:0)+' mm'+(v&&dir[k]?' '+dir[k][v<0?0:1]:'')
+}
+const fullName=i=>catalog[i].make+' '+catalog[i].name;
+const dims=md=>String(md.h).replace('.',',')+' × '+String(md.w).replace('.',',')+' mm';
+const depthLabel=i=>s.depths[i]!==catalog[i].base?'Eigene Eingabe':'Beispieltiefe';
+const visible=()=>dual?chosen:chosen.slice(0,1);
+const statusWord=d=>d<-.05?'Überlappung':d<=.05?'Kontakt':d<=2?'Knapp':'Frei';
+function updateControls(){
+ updateOpenings();
+ for(let el of controls){
+  const k=el.id,isDepth=k.startsWith('depth');
+  let val;
+  if(isDepth){
+   let suffix=k.slice(5),pos=suffix?1:0,i=chosen[pos],m=catalog[i];
+   val=s.depths[i];
+   $('depthRow'+suffix).hidden=!!pos&&!dual;
+   $('depthLabel'+suffix).textContent='Innentiefe'+(dual?(pos?' B':' A'):'');
+   $('depthType'+suffix).textContent=depthLabel(i);
+   $('depthFrom'+suffix).textContent='23 mm als Beispiel · Tiefe selbst messen';
+   $('undo'+suffix).hidden=val===m.base;
+   el.setAttribute('aria-label','Innentiefe '+fullName(i))
+  } else val=owner(k)[k];
+  el.value=val;
+  el.style.setProperty('--pct',(100*(val-el.min)/(el.max-el.min)).toFixed(3)+'%');
+  let label=sliderString(k,val);
+  $(k+'Num').textContent=label;el.setAttribute('aria-valuetext',label);
+ }
+ for(let b of sides)b.setAttribute('aria-pressed',String(+b.dataset.side===s.side));
+}
+function updateHeaders(){
+ $('scene').classList.toggle('dual',dual);$('tile1').hidden=!dual;
+ $('compare').setAttribute('aria-pressed',String(dual));$('swap').hidden=!dual;
+ $('compare').querySelector('span').textContent=dual?'Einzelansicht':'Direktvergleich';
+ $('reference').hidden=dual&&chosen[0]===0;
+ $('reference').querySelector('span').textContent=!dual&&!chosen[0]?'Als Referenz':'Mit PC 363D';
+ $('amount').textContent=ids.length;
+ for(let id of ['tableLink','editLink','sourcesLink'])$(id).href=tableHref(ids);
+ document.title='Ohrlabor · '+visible().map(fullName).join(' ↔ ');
+ visible().forEach((i,n)=>{
+  let m=catalog[i];
+  $('photo'+n).src=previews[i];
+  $('brand'+n).textContent=m.make;
+  $('name'+n).textContent=m.name;
+  $('meta'+n).textContent=dims(m)+' · '+tagClass(m);
+  $('select'+n).setAttribute('aria-label',fullName(i)+', anderes Modell für '+(n?'B':'A')+' wählen');
+  $('select'+n).title='Modell wählen · Höhe × Breite der Öffnung';
+  panes[n].canvas.setAttribute('aria-label','Modell von '+fullName(i)+' mit farbcodiertem Abstand am Beispielohr');
+ })
+}
+function recompute(){
+ updateControls();
+ for(let a of panes){a.bundle=null;a.last=null;a.sim=null;a.hitCam=null}
+ visible().forEach((i,n)=>{
+  let a=panes[n],r=simulate(s,s.side,catalog[i]);
+  a.sim=[];a.sim[s.side]=r
+ });
+ updateReport()
+}
+let part='whole',shellWire=false;
+function setPart(next){
+ part=next;for(const pane of panes){pane.bundle=null;pane.last=null}
+ look();
+}
+for(const k of ['whole','outside','inside'])$('part-'+k).onclick=()=>setPart(k);
+function enterFromTable(){
+ let v=selectionFrom(location.hash);
+ ids=v.ids;chosen=v.chosen;dual=v.dual;
+ if(!location.hash)chosen=[0,5];
+ show('head');refresh()
+}
+$('eliteMic').onclick=()=>{
+ eliteOptions.extended=!eliteOptions.extended;
+ for(let pane of panes)pane.bundle=null;
+ request()
+};
+function visibleMode(){
+ $('eliteControls').hidden=mode!=='all'&&mode!=='head'||!visible().some(i=>catalog[i].id==='elite');
+ $('eliteMicStatus').textContent=eliteOptions.extended?'Bügelmikro aktiv':'Zweitmikro aktiv';
+ $('eliteMic').textContent=eliteOptions.extended?'Mikro einziehen':'Mikro ausziehen';
+ const whole=mode==='all',bust=mode==='head',detail=whole&&part!=='whole';
+ $('onHead').hidden=!bust;$('moveTip').hidden=!bust;
+ $('scene').classList.toggle('bust',bust);
+ $('scene').classList.toggle('studio',whole||bust);
+ $('partPicker').hidden=!whole;
+ $('heatLegend').hidden=whole;
+ for(const k of ['whole','outside','inside'])$('part-'+k).setAttribute('aria-pressed',String(part===k));
+ $('axis').hidden=mode==='cut';
+ $('hint').hidden=mode==='cut';
+ $('mesh').setAttribute('aria-pressed',String((whole||bust)?shellWire:wire));
+ const on=(whole||bust)&&!detail&&forces;
+ $('force').setAttribute('aria-pressed',String(on));
+ $('force').title=on?'Kraftpfeile ausblenden':'Anpresskraft in der Gesamtansicht anzeigen';
+ $('force').setAttribute('aria-label',$('force').title);
+ $('hint').textContent=bust?'Muschel verschieben · Daneben ziehen zum Drehen':'Ziehen zum Drehen · Scrollen zum Zoomen';
+}
+function drawPane(a,w,h){
+ const {viewport,canvas,ctx,labels,sim,n}=a;
+ let md=catalog[chosen[n]],whole=mode==='all',bust=mode==='head',cut=mode==='cut',detail=whole&&part!=='whole';
+ labels.setAttribute('viewBox','0 0 '+w+' '+h);
+ canvas.hidden=cut;
+ const badge=$('material'+n);
+ badge.hidden=!whole&&!bust;
+ if(whole||bust){
+  badge.textContent='Schema';
+  badge.title='Schematische Ansicht mit verstellbaren Polstermaßen';
+  badge.classList.add('schematic');
+  canvas.setAttribute('aria-label',fullName(md.i)+' · '+badge.textContent+' · '+(bust?'Am Kopf':detail?(s.side?'rechts':'links')+(part==='inside'?' innen':' außen'):'Gesamtansicht'));
+ }else canvas.setAttribute('aria-label',fullName(md.i)+' · Abstände am Beispielohr');
+ if(cut){
+  a.last=null;labels.innerHTML=cutDrawing(w,h,s,sim[s.side],cam.zoom,wire,n);return
+ }
+ let scale=Math.min(busy?1:2.1,Math.sqrt((bust?(busy?340000:1650000):(busy?620000:2900000))/((dual?2:1)*w*h)));
+ let W=Math.round(w*scale),H=Math.round(h*scale);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ const camera3=bust?portraitCamera(cam,W,H,scale,s.head,forces):displayCamera(mode,cam,W,H,scale,s.side,part,forces);
+ if(!n)$('gizmo').innerHTML=axisImage(camera3);
+ let img;
+ if(bust){
+  if(!a.bundle){
+   sim[1-s.side]??=simulate(s,1-s.side,md);
+   a.bundle=manikinScene(s,md,sim)
+  }
+  a.hitCam=camera3;
+  img=compositeBust(a.bundle,camera3,{gear:appearance.setOpacity,head:appearance.headOpacity,window:appearance.window,wire:shellWire,busy})
+ }else{
+  if(!a.bundle){
+   a.bundle=models(s,sim,whole,part)
+  }
+  img=draw3d(W,H,camera3,a.bundle.objs,a.bundle.ears,{wire:whole?shellWire:wire,full:whole});
+ }
+ ctx.putImageData(new ImageData(img.px,W,H),0,0);
+ a.last=whole?null:{hits:img.hits,scale,W,H};
+ labels.innerHTML=(whole||bust)?(!detail&&forces?forceDrawing(camera3,md,sim[s.side].depth,w,h,bust?a.bundle.rig:null):''):callouts(camera3,sim[s.side],w,h);
+}
+function redraw(){
+ frame=0;
+ $('zoomval').textContent=Math.round(100*cam.zoom)+' %';
+ $('plus').disabled=cam.zoom>=2.6;$('minus').disabled=cam.zoom<=.57;
+ visibleMode();
+ const shown=panes.slice(0,dual?2:1);
+ const w=Math.min(...shown.map(a=>a.viewport.clientWidth)),h=Math.min(...shown.map(a=>a.viewport.clientHeight));
+ for(const a of shown){
+  const u=(a.viewport.clientWidth-w)/2,v=(a.viewport.clientHeight-h)/2;
+  for(const node of [a.canvas,a.labels])Object.assign(node.style,{width:w+'px',height:h+'px',left:u+'px',top:v+'px'});
+ }
+ if(w<1||h<1)return;
+ for(let a of shown)drawPane(a,w,h)
+}
+function request(fast=false){
+ panes.forEach(a=>a.tip.hidden=true);
+ if(fast){busy=true;clearTimeout(settle);settle=setTimeout(()=>{busy=false;request()},145)}
+ if(!frame)frame=requestAnimationFrame(redraw);
+}
+function update(fast=false){recompute();request(fast)}
+function look(){
+ cam=mode==='all'&&part!=='whole'?{ya:0,pi:0,zoom:1}:{...defaults[mode]};
+ if(mode==='head'&&s.side)cam.ya=Math.PI-cam.ya;
+ for(let a of panes){a.bundle=null;a.last=null;a.hitCam=null}request()
+}
+function show(m){
+ mode=m;if(m!=='all')part='whole';
+ if(m==='head')adjustPanel('sitz');else if(m==='fit')adjustPanel('ohr');else if(m==='cut'||focusedBlock==='kopf')adjustPanel('sitz');
+ if(visible().every((i,n)=>panes[n].sim?.[s.side]?.md===catalog[i]))updateReport();
+ for(let a of panes){
+  a.bundle=null;a.last=null;a.viewport.dataset.view=m;
+  a.viewport.setAttribute('aria-label',m==='cut'?'Senkrechter Mittelschnitt durch Ohr und Polster. Plus und Minus ändern den Zoom.':'3D-Ansicht. Ziehen oder Pfeiltasten zum Drehen, Mausrad oder Plus und Minus zum Zoomen. Doppelklick oder Taste 0 für die Ausgangsansicht.');
+ }
+ for(let b of tabs){
+   let active=b.dataset.view===m;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
+ }
+ $('scene').setAttribute('aria-labelledby','tab-'+m);
+ look()
+}
+function refresh(){$('report').hidden=true;updateHeaders();update()}
+function choose(slot,i){
+ if(chosen[1-slot]===i)chosen.reverse();else chosen[slot]=i;
+ refresh()
+}
+function compareToReference(){
+ let i=chosen.find(i=>i!==0)??ids.find(i=>i!==0);
+ chosen=[0,i];dual=true;refresh()
+}
+$('compare').onclick=()=>{dual=!dual;refresh()};
+$('swap').onclick=()=>{chosen.reverse();refresh()};
+$('reference').onclick=compareToReference;
+$('force').onclick=()=>{if(mode==='head'){forces=!forces;request()}else if(mode!=='all'||part!=='whole'){forces=true;part='whole';show('all')}else{forces=!forces;request()}};
+window.addEventListener('hashchange',enterFromTable);
+
+function thumb(i,note){
+ return '<img alt="" src="'+previews[i]+'"><span class="thumbName"><b>'+fullName(i)+'</b><small>'+note+'</small></span>'
+}
+function picker(slot){
+ const menu=$('chooser'),button=$('select'+slot);
+ $('chooseTitle').textContent=dual?'Modell '+(slot?'B':'A')+' wählen':'Headset wählen';
+ const choices=ids.includes(0)?ids:[...ids,0];
+ $('options').innerHTML=choices.map(i=>{
+   let m=catalog[i],mark=chosen[slot]===i?'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>':dual&&chosen.includes(i)?'<span class="slotMarker">tauschen</span>':'';
+   let note=dims(m)+' · '+tagClass(m);
+   if(!ids.includes(i))note='Zusätzliche Referenz · '+dims(m);
+   return '<button class="modelItem" data-id="'+i+'" aria-pressed="'+(chosen[slot]===i)+'">'+thumb(i,note)+mark+'</button>'
+ }).join('');
+ const rows=Array.from($('options').querySelectorAll('button'));
+ for(let row of rows)row.onclick=()=>{menu.close();choose(slot,+row.dataset.id)};
+ menu.onkeydown=e=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();
+  let idx=rows.indexOf(document.activeElement);
+  rows[e.key==='Home'?0:e.key==='End'?rows.length-1:(idx+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus()
+ };
+ menu.showModal();
+ let r=button.getBoundingClientRect();
+ menu.style.left=cap(r.left,8,Math.max(8,innerWidth-menu.offsetWidth-8))+'px';
+ menu.style.top=cap(r.bottom+6,10,Math.max(10,innerHeight-menu.offsetHeight-10))+'px';
+ const selected=rows.find(b=>+b.dataset.id===chosen[slot]);
+ selected?.focus({preventScroll:true});selected?.scrollIntoView?.({block:'nearest'});
+}
+$('select0').onclick=()=>picker(0);$('select1').onclick=()=>picker(1);
+for(let id of ['chooser','about','ranking']){
+ const dialog=$(id);dialog.onclick=e=>{
+  if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+ }
+}
+function rank(){
+ const rows=scoreModels(s,ids),dialog=$('ranking'),a=s.ears[s.side];
+ $('rankIntro').textContent=(s.side?'Rechtes':'Linkes')+' Ohr · '+[a.h,a.w,a.d].map(n=>fmt(n,n%1?1:0)).join(' × ')+' mm · '+ids.length+' Modelle. Ein Klick öffnet das Modell einzeln.';
+ let title='<div class="rankLine"><span>#</span><span>Modell</span><span>Polster</span><span>Treiber</span><span>Min. mm</span></div>';
+ let place=0,previous='';
+ $('rankList').innerHTML=title+rows.map(({i,pad,driver,d},n)=>{
+  let m=catalog[i],val=fmt(d);
+  if(val!==previous)place=n+1;previous=val;
+  const note=tagClass(m)+' · '+fmt(s.depths[i],1)+' mm tief · '+depthLabel(i);
+  return '<div class="rankRow"><span>'+place+'</span><button class="rankOpen" data-id="'+i+'">'+thumb(i,note)+'</button><span>'+fmt(pad)+'</span><span>'+fmt(driver)+'</span><span class="rankScore" style="color:'+paint(d)+'">'+val+'</span></div>'
+ }).join('');
+ for(let b of $('rankList').querySelectorAll('button'))b.onclick=()=>{
+  const i=+b.dataset.id;dialog.close();dual=false;choose(0,i)
+ };
+ $('best').onclick=()=>{dialog.close();dual=true;chosen=rows.slice(0,2).map(row=>row.i);refresh()};
+ dialog.showModal();dialog.scrollTop=0
+}
+$('rank').onclick=rank;$('rankExit').onclick=()=>$('ranking').close();
+
+for(let b of tabs){
+ b.onclick=()=>show(b.dataset.view);b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(b)+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
+  tabs[next].focus();tabs[next].click();
+ }
+}
+for(let b of sides)b.onclick=()=>{
+ const next=+b.dataset.side;
+ if(next!==s.side&&mode==='head')cam.ya=Math.PI-cam.ya;
+ if(next!==s.side&&mode==='fit')cam.ya*=-1;
+ s.side=next;update()
+};
+for(let el of controls)el.oninput=()=>{
+ if(el.id.endsWith('Opacity')){
+  appearance[el.id]=+el.value;updateControls();request(true);return
+ }
+ $('report').hidden=true;
+ if(el.id.startsWith('depth'))s.depths[chosen[el.id==='depth'?0:1]]=+el.value;
+ else owner(el.id)[el.id]=+el.value;
+ update(true)
+};
+for(let {n,suffix} of panes)$('undo'+suffix).onclick=()=>{let i=chosen[n];s.depths[i]=catalog[i].base;$('report').hidden=true;update()};
+$('info').onclick=()=>$('about').showModal();
+$('reset').onclick=()=>{
+ basePads();s=factory();eliteOptions.extended=false;appearance={headOpacity:100,setOpacity:87,window:true};$('windowEar').setAttribute('aria-pressed','true');$('report').hidden=true;
+ wire=true;shellWire=false;forces=true;show('head');refresh()
+};
+$('mesh').onclick=()=>{if(mode==='all'||mode==='head')shellWire=!shellWire;else wire=!wire;request()};
+$('roll').onclick=()=>{
+ const pick=(min,max)=>Math.round((min+Math.random()*(max-min))*2)/2;
+ let left={h:pick(56,74),w:pick(30,40),d:pick(14,26),angle:Math.round(pick(-5,12))};
+ let right={h:left.h+pick(-3,3),w:left.w+pick(-2,2),d:left.d+pick(-2,2),angle:left.angle+Math.round(pick(-4,4))};
+ s.ears=[left,right];$('report').hidden=true;update();
+};
+const rotate=(x,y)=>{if(mode==='cut')return;cam.ya+=x;cam.pi=cap(cam.pi+y,-1.49,1.49);request(true)};
+function zoom(f){cam.zoom=cap(cam.zoom*f,.57,2.6);request(true)}
+$('plus').onclick=()=>zoom(1.16);$('minus').onclick=()=>zoom(1/1.16);
+$('fit').onclick=look;$('zoomval').onclick=()=>{cam.zoom=1;request()};
+$('axis').onclick=()=>{cam.ya=mode==='head'?(s.side?Math.PI:0):mode==='all'&&part==='whole'?Math.PI/2:0;cam.pi=0;request()};
+for(let pane of panes){
+const {viewport,tip}=pane;let dragPose=null;
+
+function targetAt(a,e){
+ if(mode!=='head'||!a.hitCam||!a.bundle)return null;
+ const r=a.canvas.getBoundingClientRect(),C=a.hitCam,R=a.bundle.rig;
+ const x=(e.clientX-r.left)*C.ss,y=(e.clientY-r.top)*C.ss;
+ const project=p=>C.project(p);
+ let best=Infinity,hit=null;
+ for(let sign of [1,-1]){
+   const pt=project(R.place(0,0,R.depth*.64,sign));
+   let dist=((pt[0]-x)/(45*C.sc))**2+((pt[1]-y)/(55*C.sc))**2;
+   if(dist>1.08||dist>best||pt[2]<-50*C.sc)continue;
+   best=dist;
+   const ex=C.rotate(R.ux[0],R.ux[1],R.ux[2]*sign),ey=C.rotate(R.vy[0],R.vy[1],R.vy[2]*sign);
+   hit={action:'move',ex,ey}
+ }
+ const top=project([s.head.ex*.45+s.dx*.3,-R.crown-7,0]);
+ if(!hit&&Math.abs(x-top[0])<C.sc*49&&Math.abs(y-top[1])<C.sc*22)hit={action:'lift'};
+ return hit
+}
+function moveModel(d,e){
+ const x=(e.clientX-d.px)/d.scale,y=(e.clientY-d.py)/d.scale;
+ const step=(v,lo,hi)=>cap(Math.round(2*v)/2,lo,hi);
+ if(d.action==='lift')s.head.arch=step(d.arch-y,-5,12);
+ else{
+  // Regularized inverse of the projected local frame also works edge-on.
+  const [a,b]=d.ex,[c,f]=d.ey;
+  const xx=a*a+b*b+.025,xy=a*c+b*f,yy=c*c+f*f+.025;
+  const den=xx*yy-xy*xy,p=a*x+b*y,q=c*x+f*y;
+  const dx=(p*yy-q*xy)/den,dy=(q*xx-p*xy)/den;
+  const t=s.head.pivot*TAU/360;
+  s.dx=step(d.dx+dx*cos(t)-dy*sin(t),-10,10);
+  s.dy=step(d.dy+dx*sin(t)+dy*cos(t),-12,12);
+ }
+ $('report').hidden=true;update(true)
+}
+viewport.ondblclick=look;
+viewport.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();zoom(Math.exp(-.0019*cap(e.deltaY*(e.deltaMode===1?18:1),-160,160)))},{passive:false});
+viewport.onkeydown=e=>{
+ let t={'ArrowUp':()=>rotate(0,-.10),'ArrowDown':()=>rotate(0,.10),'ArrowLeft':()=>rotate(-.10,0),'ArrowRight':()=>rotate(.10,0),'+':()=>zoom(1.12),'=':()=>zoom(1.12),'-':()=>zoom(1/1.12),'0':look}[e.key];if(t){e.preventDefault();t()}
+};
+const pointers=new Map();
+const span=()=>{let [a,b]=pointers.values();return a&&b?hypot(a[0]-b[0],a[1]-b[1]):0};
+viewport.onpointerdown=e=>{
+ if(e.button!==0||mode==='cut')return;
+ const hit=targetAt(pane,e);
+ dragPose=hit&&!pointers.size?{...hit,px:e.clientX,py:e.clientY,dx:s.dx,dy:s.dy,arch:s.head.arch,scale:pane.hitCam.sc/pane.hitCam.ss}:null;
+ if(dragPose)adjustPanel('sitz');
+ viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);viewport.classList.add('dragging');tip.hidden=true;
+};
+viewport.onpointermove=e=>{
+ const before=pointers.get(e.pointerId);
+ if(before){
+  let old=span();pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size>=2){if(old>5)zoom(span()/old);return}
+  if(dragPose){moveModel(dragPose,e);return}
+  rotate((e.clientX-before[0])*.009,(e.clientY-before[1])*.009);return
+ }
+ const hit=targetAt(pane,e);viewport.classList.toggle('canMove',hit?.action==='move');viewport.classList.toggle('canLift',hit?.action==='lift');
+ let {last,bundle}=pane,el=tip;if(!last||!['fit','head'].includes(mode)||e.pointerType!=='mouse'){el.hidden=true;return}
+ let r=pane.canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(x<0||y<0||x>=r.width||y>=r.height){el.hidden=true;return}
+ let idx=last.hits[Math.floor(y*last.scale)*last.W+Math.floor(x*last.scale)];
+ if(idx==null||idx<0||!bundle){el.hidden=true;return}
+ let point=bundle.ears[idx>=100000?1:0]?.data[idx%100000];if(!point){el.hidden=true;return}
+ el.textContent=(point.pad<=point.driver?'Polster  ':'Treiber  ')+fmt(point.d)+' mm';
+ el.style.color=rgb(heat(point.d));el.hidden=false;
+ el.style.left=cap(x+16,3,r.width-el.offsetWidth-5)+'px';el.style.top=cap(y-39,2,r.height-el.offsetHeight-2)+'px';
+};
+function lift(e){pointers.delete(e.pointerId);dragPose=null;if(!pointers.size)viewport.classList.remove('dragging')}
+viewport.onpointerup=viewport.onpointercancel=viewport.onlostpointercapture=lift;
+viewport.onpointerleave=()=>{tip.hidden=true};
+new ResizeObserver(()=>request()).observe(viewport);
+}
+window.addEventListener('resize',()=>request(true));
+enterFromTable();
+</script>
+</body>
+</html>
